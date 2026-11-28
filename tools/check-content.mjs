@@ -5,7 +5,10 @@ import moto from '../app/content/moto.js';
 import geo from '../app/content/geo.js';
 import eco from '../app/content/eco.js';
 import adab from '../app/content/adab.js';
-for (const s of [belgique, auto, moto, geo, eco, adab]) {
+import info from '../app/content/info.js';
+import reseau from '../app/content/reseau.js';
+import cyber from '../app/content/cyber.js';
+for (const s of [belgique, auto, moto, geo, eco, adab, info, reseau, cyber]) {
 const ids = new Set(); let errors = 0, q = 0, l = 0;
 const err = (m) => { errors++; console.log('ERREUR', m); };
 for (const m of s.modules) {

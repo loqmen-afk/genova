@@ -13,6 +13,9 @@ Application web installable (PWA) : fonctionne sur iPhone et sur PC, même hors 
   leurs capitales par continent, ONU/OTAN/BRICS, grandes puissances, conflits, ressources).
 - **Parcours Économie** : 11 modules, 33 leçons, 88 questions (PIB, monnaie et BCE, inflation et indexation,
   budget et dette, chômage, sécurité sociale, commerce, placements, crises, économie belge).
+- **Parcours Informatique : les bases**, **Réseaux et Internet** et **Cybersécurité** (long parcours de 17 modules
+  pour débutant : arnaques, mots de passe, 2FA, appareils, sauvegardes, vie privée, Wi-Fi, que faire si piraté).
+- **Parcours L'art du débat et du bon comportement** (Coran, Sunna, tafsir résumés, liens vidéo).
 - **Encadrés « Et en France ? »** aux couleurs françaises, toujours séparés du contenu belge.
 - **Révisions** : les questions ratées reviennent (le jour même, puis 1, 3, 7, 14 jours plus tard).
 - **Agenda** : vues jour / semaine / mois, événements récurrents, rappels, export `.ics` vers le calendrier de l'iPhone.

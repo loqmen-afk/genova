@@ -658,3 +658,23 @@ blockquote cite { display: block; font-style: normal; font-size: .78rem; color: 
   display: block; padding: 12px 14px; border-radius: 12px; background: var(--surface2);
   border: 1px solid var(--line); color: var(--text); font-weight: 600;
 }
+
+/* Informatique : ardoise et bleu électrique */
+[data-theme="info"] {
+  --bg: #0b0f14; --surface: #141b24; --surface2: #1c2632; --line: #2a3748;
+  --text: #e8eef5; --muted: #98a8bb; --accent: #38bdf8; --accent2: #a3e635;
+  --on-accent: #04202e; --glow: rgba(56, 189, 248, .3);
+}
+/* Réseaux : indigo et cyan */
+[data-theme="reseau"] {
+  --bg: #0c0b1d; --surface: #16142e; --surface2: #201d40; --line: #312d5c;
+  --text: #ecebfb; --muted: #a4a1cf; --accent: #22d3ee; --accent2: #c084fc;
+  --on-accent: #051c22; --glow: rgba(34, 211, 238, .3);
+}
+/* Cybersécurité : noir terminal, vert néon et rouge alerte */
+[data-theme="cyber"] {
+  --bg: #050807; --surface: #0d1411; --surface2: #132019; --line: #1f3329;
+  --text: #e4f5ec; --muted: #8fb3a0; --accent: #00f59b; --accent2: #ff4d6d;
+  --on-accent: #00150c; --glow: rgba(0, 245, 155, .28);
+}
+[data-theme="cyber"] .hero h2, [data-theme="cyber"] .player-title { font-family: ui-monospace, "Cascadia Code", Consolas, monospace; letter-spacing: -.01em; }

@@ -6,6 +6,9 @@ import moto from './moto.js';
 import geo from './geo.js';
 import eco from './eco.js';
 import adab from './adab.js';
+import info from './info.js';
+import reseau from './reseau.js';
+import cyber from './cyber.js';
 
 export const SUBJECTS = [
   { ...belgique, available: true },
@@ -13,6 +16,9 @@ export const SUBJECTS = [
   { ...moto, available: true },
   { ...geo, available: true },
   { ...eco, available: true },
+  { ...info, available: true },
+  { ...reseau, available: true },
+  { ...cyber, available: true },
   { ...adab, available: true },
 ];
 
