@@ -678,3 +678,71 @@ blockquote cite { display: block; font-style: normal; font-size: .78rem; color: 
   --on-accent: #00150c; --glow: rgba(0, 245, 155, .28);
 }
 [data-theme="cyber"] .hero h2, [data-theme="cyber"] .player-title { font-family: ui-monospace, "Cascadia Code", Consolas, monospace; letter-spacing: -.01em; }
+
+/* Schémas */
+.schema-fig { margin: 6px 0 12px; }
+.schema-fig svg { width: 100%; height: auto; display: block; background: var(--surface2); border-radius: 14px; border: 1px solid var(--line); }
+.schema-fig figcaption { font-size: .8rem; color: var(--muted); margin-top: 6px; text-align: center; }
+.schema-fig .lbl { font: 600 11px system-ui, sans-serif; fill: var(--text); }
+.schema-fig .lbl-s { font: 10px system-ui, sans-serif; fill: var(--muted); }
+.schema-fig .lbl-a { font: 700 11px system-ui, sans-serif; fill: var(--accent); }
+.schema-fig .ln { stroke: var(--muted); stroke-width: 1; fill: none; }
+.schema-fig .part { fill: var(--surface); stroke: var(--text); stroke-width: 1.5; }
+.schema-fig .metal { fill: #8c96a3; stroke: var(--text); stroke-width: 1.2; }
+.schema-fig .dark { fill: #4b5563; stroke: var(--text); stroke-width: 1.2; }
+.schema-fig .hot { fill: #ff7a45; }
+.schema-fig .cool { fill: #4aa8ff; }
+.schema-fig .oil { fill: #e8b931; }
+.schema-fig .acc { fill: var(--accent); }
+.schema-fig .acc2 { fill: var(--accent2); }
+.schema-fig .stroke-acc { stroke: var(--accent); stroke-width: 3; fill: none; }
+.schema-fig .flow { stroke: var(--accent); stroke-width: 3; fill: none; stroke-linecap: round; stroke-dasharray: 8 6; animation: flow 1.2s linear infinite; }
+.schema-fig .flow2 { stroke: var(--accent2); stroke-width: 3; fill: none; stroke-linecap: round; stroke-dasharray: 8 6; animation: flow 1.2s linear infinite; }
+.schema-fig .flow-oil { stroke: #e8b931; stroke-width: 3; fill: none; stroke-linecap: round; stroke-dasharray: 8 6; animation: flow 1.2s linear infinite; }
+.schema-fig .flow-cool { stroke: #4aa8ff; stroke-width: 3; fill: none; stroke-linecap: round; stroke-dasharray: 8 6; animation: flow 1.2s linear infinite; }
+.schema-fig .flow-hot { stroke: #ff7a45; stroke-width: 3; fill: none; stroke-linecap: round; stroke-dasharray: 8 6; animation: flow 1.2s linear infinite; }
+@keyframes flow { to { stroke-dashoffset: -28; } }
+.schema-fig .spin { transform-box: fill-box; transform-origin: center; animation: spin 2s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.schema-fig .piston-anim { animation: piston 1.6s ease-in-out infinite; }
+@keyframes piston { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(34px); } }
+
+/* Vidéos */
+.video-grid { display: flex; flex-direction: column; gap: 8px; margin: 8px 0; }
+.video-card { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 12px; background: var(--surface2); border: 1px solid var(--line); color: var(--text); font-weight: 600; }
+.vc-play { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 10px; background: #ff0033; color: #fff; flex-shrink: 0; font-size: .9rem; }
+
+/* Exercices ludiques */
+.exo h3 { margin-bottom: 10px; }
+.chip-btn { padding: 10px 14px; border-radius: 12px; border: 2px solid var(--line); background: var(--surface2); color: var(--text); cursor: pointer; font-weight: 600; text-align: left; transition: transform .08s, border-color .15s, opacity .15s; }
+.chip-btn:hover:not(:disabled) { border-color: var(--accent); }
+.chip-btn:disabled { opacity: .35; cursor: default; }
+.chip-btn.sel { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 18%, var(--surface2)); }
+.chip-btn.right { border-color: var(--ok); background: color-mix(in srgb, var(--ok) 16%, var(--surface2)); opacity: .85; }
+.chip-btn.wrong { border-color: var(--ko); animation: shake .3s; }
+.order-pool { display: flex; flex-wrap: wrap; gap: 8px; }
+.order-slots { min-height: 44px; margin: 0 0 12px; padding: 8px 8px 8px 30px; border: 2px dashed var(--line); border-radius: 12px; }
+.order-slots li { padding: 4px 0; font-weight: 600; }
+.order-slots.right { border-color: var(--ok); border-style: solid; }
+.order-slots.wrong { border-color: var(--ko); border-style: solid; }
+.match-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.match-col { display: flex; flex-direction: column; gap: 8px; }
+.match-col .chip-btn { font-size: .88rem; min-height: 52px; }
+
+/* Fiches moteurs */
+.tool-filters { display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px; }
+.tool-filters .row-chips { display: flex; gap: 6px; flex-wrap: wrap; }
+.fchip { padding: 7px 12px; border-radius: 99px; border: 1px solid var(--line); background: var(--surface); color: var(--text); cursor: pointer; font-weight: 600; font-size: .85rem; }
+.fchip.on { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
+.engine-list { display: flex; flex-direction: column; gap: 10px; }
+.engine-card { background: var(--surface); border: 1px solid var(--line); border-left: 5px solid var(--v); border-radius: 14px; padding: 12px 14px; }
+.engine-card summary { list-style: none; cursor: pointer; display: flex; gap: 10px; align-items: flex-start; }
+.engine-card summary::-webkit-details-marker { display: none; }
+.engine-card .ev { font-size: 1.4rem; line-height: 1; }
+.engine-card .et { flex: 1; }
+.engine-card .et b { display: block; }
+.engine-card .et small { color: var(--muted); }
+.engine-card .ed { margin-top: 10px; font-size: .9rem; }
+.engine-card .ed h4 { margin: 10px 0 4px; font-size: .85rem; color: var(--accent); text-transform: uppercase; letter-spacing: .04em; }
+.engine-card .ed ul { margin: 0; padding-left: 1.1em; }
+.verdict-legend { display: flex; gap: 12px; flex-wrap: wrap; font-size: .8rem; color: var(--muted); margin-bottom: 10px; }

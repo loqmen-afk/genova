@@ -117,6 +117,7 @@ export function renderSubject(view, sid) {
       <div class="progress big"><span style="width:${Math.round(p.pct * 100)}%"></span></div>
       <small class="muted">${p.done} / ${p.total} leçons terminées · ${s.updated}</small>
       ${next ? `<a class="btn primary block" href="${next.href}">▶ Continuer : ${next.label}</a>` : '<p class="done-msg">🎓 Parcours terminé ! Les révisions t’aideront à tout garder en mémoire.</p>'}
+      ${s.tool ? `<a class="btn ghost block" href="${s.tool.href}">${s.tool.label}</a>` : ''}
     </section>
     ${s.parts.map((part) => `
       <h3 class="part-title">${part.title}</h3>
@@ -180,8 +181,93 @@ function cardHTML(c) {
         <div class="options">${optionsFor(c).map((o) => `<button class="opt" data-opt="${esc(o)}">${o}</button>`).join('')}</div>
         <div class="feedback" hidden></div>
       </div>`;
+    case 'svg': return `${c.h ? `<h3>${c.h}</h3>` : ''}<figure class="schema-fig">${c.svg}${c.cap ? `<figcaption>${c.cap}</figcaption>` : ''}</figure>${c.b ? `<div class="prose">${c.b}</div>` : ''}`;
+    case 'video': return `<h3>${c.h || '🎥 En vidéo'}</h3>${c.b ? `<p class="small muted">${c.b}</p>` : ''}<div class="video-grid">${c.items.map(([label, query]) =>
+        `<a class="video-card" href="https://www.youtube.com/results?search_query=${encodeURIComponent(query)}" target="_blank" rel="noopener"><span class="vc-play">▶</span><span>${label}</span></a>`).join('')}</div>
+        <p class="small muted">Liens de recherche YouTube : choisis la vidéo d’une chaîne sérieuse (formateur, garagiste, constructeur).</p>`;
+    case 'tool': return `<h3>${c.h}</h3><div class="prose">${c.b}</div><a class="btn primary block" href="${c.href}">${c.label || 'Ouvrir l’outil'}</a>`;
+    case 'order': return `<div class="exo" data-order>
+        <div class="check-tag">🧩 Remets dans l’ordre</div>
+        <h3>${c.q}</h3>
+        <ol class="order-slots"></ol>
+        <div class="order-pool">${shuffle(c.items.map((t, n) => [t, n])).map(([t, n]) => `<button class="chip-btn" data-n="${n}">${t}</button>`).join('')}</div>
+        <button class="linkish" data-reset hidden>↺ Recommencer</button>
+        <div class="feedback" hidden></div>
+      </div>`;
+    case 'match': return `<div class="exo" data-match>
+        <div class="check-tag">🔗 Relie les paires</div>
+        <h3>${c.q || 'Associe chaque élément à sa définition'}</h3>
+        <div class="match-grid">
+          <div class="match-col">${shuffle(c.pairs.map((p, n) => [p[0], n])).map(([t, n]) => `<button class="chip-btn" data-l="${n}">${t}</button>`).join('')}</div>
+          <div class="match-col">${shuffle(c.pairs.map((p, n) => [p[1], n])).map(([t, n]) => `<button class="chip-btn" data-r="${n}">${t}</button>`).join('')}</div>
+        </div>
+        <div class="feedback" hidden></div>
+      </div>`;
     default: return '';
   }
+}
+
+// Exercice « remettre dans l'ordre » : on touche les éléments dans le bon ordre.
+function wireOrder(root, c, onDone) {
+  const slots = root.querySelector('.order-slots');
+  const fb = root.querySelector('.feedback');
+  const reset = root.querySelector('[data-reset]');
+  let picked = [];
+  root.querySelector('.order-pool').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-n]');
+    if (!b || b.disabled || root.classList.contains('done')) return;
+    b.disabled = true;
+    picked.push(Number(b.dataset.n));
+    slots.insertAdjacentHTML('beforeend', `<li>${c.items[b.dataset.n]}</li>`);
+    reset.hidden = false;
+    if (picked.length === c.items.length) {
+      const ok = picked.every((n, k) => n === k);
+      root.classList.add('done');
+      reset.hidden = true;
+      slots.classList.add(ok ? 'right' : 'wrong');
+      fb.hidden = false;
+      fb.className = `feedback ${ok ? 'ok' : 'ko'}`;
+      fb.innerHTML = ok ? `<b>Parfait !</b>${c.x ? `<p>${c.x}</p>` : ''}`
+        : `<b>Le bon ordre :</b><ol class="small">${c.items.map((t) => `<li>${t}</li>`).join('')}</ol>${c.x ? `<p>${c.x}</p>` : ''}`;
+      onDone(ok);
+    }
+  });
+  reset.addEventListener('click', () => {
+    picked = [];
+    slots.innerHTML = '';
+    reset.hidden = true;
+    root.querySelectorAll('[data-n]').forEach((b) => { b.disabled = false; });
+  });
+}
+
+// Exercice « relier les paires » : on touche un élément à gauche puis sa correspondance à droite.
+function wireMatch(root, c, onDone) {
+  const fb = root.querySelector('.feedback');
+  let sel = null, found = 0, errors = 0;
+  root.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-l],[data-r]');
+    if (!b || b.disabled) return;
+    if ('l' in b.dataset) {
+      root.querySelectorAll('[data-l]').forEach((x) => x.classList.remove('sel'));
+      sel = b; b.classList.add('sel');
+      return;
+    }
+    if (!sel) return;
+    if (sel.dataset.l === b.dataset.r) {
+      [sel, b].forEach((x) => { x.disabled = true; x.classList.remove('sel'); x.classList.add('right'); });
+      sel = null; found++;
+      if (found === c.pairs.length) {
+        fb.hidden = false;
+        fb.className = `feedback ${errors ? 'ko' : 'ok'}`;
+        fb.innerHTML = `<b>${errors ? `Terminé, avec ${errors} erreur${errors > 1 ? 's' : ''}` : 'Sans faute !'}</b>${c.x ? `<p>${c.x}</p>` : ''}`;
+        onDone(!errors);
+      }
+    } else {
+      errors++;
+      b.classList.add('wrong');
+      setTimeout(() => b.classList.remove('wrong'), 450);
+    }
+  });
 }
 
 function optionsFor(q) {
@@ -219,7 +305,7 @@ export function renderLesson(view, sid, lid) {
 
   const draw = () => {
     const c = cards[i];
-    const needsAnswer = c.t === 'check';
+    const needsAnswer = ['check', 'order', 'match'].includes(c.t);
     view.innerHTML = `
       <div class="player">
         <div class="player-top">
@@ -236,7 +322,10 @@ export function renderLesson(view, sid, lid) {
         </div>
       </div>`;
     const next = view.querySelector('[data-next]');
-    if (needsAnswer) wireOptions(view.querySelector('[data-check]'), c, () => { next.disabled = false; next.focus(); });
+    const unlock = () => { next.disabled = false; next.focus(); };
+    if (c.t === 'check') wireOptions(view.querySelector('[data-check]'), c, unlock);
+    if (c.t === 'order') wireOrder(view.querySelector('[data-order]'), c, unlock);
+    if (c.t === 'match') wireMatch(view.querySelector('[data-match]'), c, unlock);
     next.addEventListener('click', () => { if (i < cards.length - 1) { i++; draw(); window.scrollTo(0, 0); } else finish(); });
     view.querySelector('[data-prev]')?.addEventListener('click', () => { i--; draw(); });
   };

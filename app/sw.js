@@ -1,6 +1,6 @@
 // Service worker : met l'application en cache pour qu'elle fonctionne hors connexion,
 // et affiche les notifications de l'agenda.
-const VERSION = 'v7';
+const VERSION = 'v9';
 const CACHE = `app-${VERSION}`;
 const SHELL = [
   './',
@@ -15,9 +15,14 @@ const SHELL = [
   'js/agenda.js',
   'js/notify.js',
   'js/cloud.js',
+  'js/tool-moteurs.js',
+  'content/moteurs.js',
+  'content/svg-meca.js',
   'content/index.js',
   'content/belgique.js',
   'content/auto.js',
+  'content/auto-cours1.js',
+  'content/auto-cours2.js',
   'content/moto.js',
   'content/geo.js',
   'content/pays.js',
@@ -47,7 +52,8 @@ self.addEventListener('activate', (e) => {
 self.addEventListener('fetch', (e) => {
   if (e.request.method !== 'GET' || new URL(e.request.url).origin !== location.origin) return;
   e.respondWith(
-    fetch(e.request)
+    // « no-cache » : le navigateur revalide chaque fichier auprès du serveur (nouvelles leçons visibles tout de suite).
+    fetch(e.request.url, { cache: 'no-cache' })
       .then((res) => {
         const copy = res.clone();
         caches.open(CACHE).then((c) => c.put(e.request, copy));
