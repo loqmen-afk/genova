@@ -1,0 +1,35 @@
+# Genova — application d'apprentissage et agenda
+
+Application web installable (PWA) : fonctionne sur iPhone et sur PC, même hors connexion.
+
+## Contenu de la version 1
+- **Parcours Politique belge** : 13 modules + 1 bonus « Belgique et France », 42 leçons courtes,
+  112 questions de quiz, 3 bilans (10 questions au hasard) et un examen final (20 questions au hasard).
+- **Encadrés « Et en France ? »** aux couleurs françaises, toujours séparés du contenu belge.
+- **Révisions** : les questions ratées reviennent (le jour même, puis 1, 3, 7, 14 jours plus tard).
+- **Agenda** : vues jour / semaine / mois, événements récurrents, rappels, export `.ics` vers le calendrier de l'iPhone.
+- **Motivation** : XP, série de jours, badges, objectif quotidien de 15 min (sans limite).
+- **Thèmes sombres** : un par sujet (Belgique noir-jaune-rouge, auto, géopolitique, économie, agenda).
+
+## Lancer en local (PC)
+```powershell
+python -m http.server 5173 --directory app
+```
+Puis ouvrir http://localhost:5173
+
+## Mettre en ligne (pour l'utiliser sur iPhone)
+Le dossier `app/` est un site statique : il suffit de le déposer sur un hébergeur gratuit
+(Netlify Drop, Vercel, GitHub Pages ou Cloudflare Pages). L'hébergement doit être en HTTPS.
+
+Sur iPhone : Safari → bouton Partager → « Sur l'écran d'accueil ».
+
+## Structure
+- `app/content/` : le contenu des parcours (un fichier par sujet, voir le format en tête de `belgique.js`)
+- `app/js/` : le code (navigation, leçons/quiz, agenda, notifications, stockage)
+- `app/css/styles.css` : le style et les thèmes
+- `tools/check-content.mjs` : vérifie le contenu (`node tools/check-content.mjs`)
+- `tools/make-icons.mjs` : régénère les icônes
+
+## Prochaines étapes prévues
+1. Synchronisation téléphone ⇄ PC et vrais rappels « application fermée » (Supabase + notifications push).
+2. Parcours Mécanique automobile, Géopolitique & carte du monde, Économie.
