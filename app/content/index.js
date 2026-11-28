@@ -1,13 +1,13 @@
 // Catalogue des sujets. Pour ajouter un parcours : créer un fichier comme belgique.js,
 // l'importer ici et passer "available" à true.
 import belgique from './belgique.js';
+import auto from './auto.js';
+import moto from './moto.js';
 
 export const SUBJECTS = [
   { ...belgique, available: true },
-  {
-    id: 'auto', title: 'Mécanique automobile', emoji: '🔧', theme: 'auto', available: false,
-    tagline: 'VW, BMW, Audi : comment marche un moteur, lesquels sont fiables, lesquels éviter.',
-  },
+  { ...auto, available: true },
+  { ...moto, available: true },
   {
     id: 'geo', title: 'Géopolitique & carte du monde', emoji: '🌍', theme: 'geo', available: false,
     tagline: 'Les pays, les capitales, les alliances et les conflits qui façonnent le monde.',

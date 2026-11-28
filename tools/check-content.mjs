@@ -1,5 +1,8 @@
 // Vérifie la cohérence du contenu : ids uniques, réponses non dupliquées, parties valides.
-import s from '../app/content/belgique.js';
+import belgique from '../app/content/belgique.js';
+import auto from '../app/content/auto.js';
+import moto from '../app/content/moto.js';
+for (const s of [belgique, auto, moto]) {
 const ids = new Set(); let errors = 0, q = 0, l = 0;
 const err = (m) => { errors++; console.log('ERREUR', m); };
 for (const m of s.modules) {
@@ -15,4 +18,5 @@ for (const m of s.modules) {
   }
 }
 for (const p of s.parts) for (const mid of p.modules) if (!s.modules.find((m) => m.id === mid)) err('module manquant ' + mid);
-console.log(`${s.modules.length} modules, ${l} leçons, ${q} questions de quiz, ${errors} erreur(s)`);
+console.log(`${s.title} : ${s.modules.length} modules, ${l} leçons, ${q} questions de quiz, ${errors} erreur(s)`);
+}

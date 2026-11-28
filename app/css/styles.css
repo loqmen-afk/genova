@@ -603,3 +603,17 @@ input:disabled { opacity: .4; }
 .flag-eu { background: radial-gradient(circle, transparent .2em, #fc0 .2em .26em, transparent .26em), #003399; }
 .callout.france .prose b { color: #cfe0ff; }
 .callout.france .prose { color: #e6eeff; }
+
+/* Moto : noir course, rouge et argent */
+[data-theme="moto"] {
+  --bg: #0b0a0c;
+  --surface: #19161a;
+  --surface2: #241f25;
+  --line: #352d36;
+  --text: #f4f1f4;
+  --muted: #b0a6b1;
+  --accent: #ff2d46;
+  --accent2: #d6d9e0;
+  --on-accent: #ffffff;
+  --glow: rgba(255, 45, 70, .3);
+}

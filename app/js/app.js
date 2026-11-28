@@ -38,6 +38,13 @@ function renderTopStats() {
 }
 window.addEventListener('store-change', renderTopStats);
 
+// ---------- Sujets ----------
+const available = () => SUBJECTS.filter((x) => x.available);
+// Le dernier parcours ouvert, pour le bouton « Continuer ».
+const lastSubject = () => getSubject(localStorage.getItem('lastSubject')) || available()[0];
+const lessonsDoneAll = () => available().reduce(
+  (n, s) => n + allLessons(s).filter((x) => store.lessonDone(s.id, x.lesson.id)).length, 0);
+
 // ---------- Accueil ----------
 function greeting() {
   const h = new Date().getHours();
@@ -46,7 +53,7 @@ function greeting() {
 
 function renderHome() {
   const min = store.minutesToday();
-  const s = SUBJECTS.find((x) => x.available);
+  const s = lastSubject();
   const next = nextStep(s);
   const due = store.dueReviews().length;
   const today = occurrencesOn(dayKey()).filter((o) => !o.done);
@@ -101,29 +108,29 @@ function renderHome() {
 // ---------- Profil ----------
 function badges() {
   const st = store.get();
-  const s = SUBJECTS.find((x) => x.available);
-  const lessons = allLessons(s).filter((x) => store.lessonDone(s.id, x.lesson.id)).length;
-  const quizzes = Object.values(st.progress[s.id]?.quizzes || {});
+  const lessons = lessonsDoneAll();
+  const quizzes = available().flatMap((s) => Object.values(st.progress[s.id]?.quizzes || {}));
   const streak = store.streak();
-  const bilanOK = s.parts.some((p) => (store.quizResult(s.id, p.bilan.id)?.best || 0) >= PASS_PCT);
+  const bilanOK = available().some((s) => s.parts.some((p) => (store.quizResult(s.id, p.bilan.id)?.best || 0) >= PASS_PCT));
+  const examOK = available().some((s) => (store.quizResult(s.id, 'examen')?.best || 0) >= PASS_PCT);
   return [
     ['🌱', 'Premier pas', 'Terminer une leçon', lessons >= 1],
     ['📖', 'Studieux', 'Terminer 10 leçons', lessons >= 10],
     ['⭐', 'Maîtrise', 'Réussir un quiz de module', quizzes.some((q) => q.best >= PASS_PCT)],
     ['💯', 'Sans faute', 'Obtenir 100 % à un quiz', quizzes.some((q) => q.best === 100)],
     ['🏁', 'Bilan', 'Réussir un bilan de partie', bilanOK],
-    ['🎓', 'Diplômé', 'Réussir l’examen final', (store.quizResult(s.id, 'examen')?.best || 0) >= PASS_PCT],
+    ['🎓', 'Diplômé', 'Réussir l’examen final', examOK],
     ['🔥', 'Régulier', '3 jours de suite', streak >= 3],
     ['🚀', 'Inarrêtable', '7 jours de suite', streak >= 7],
     ['👑', 'Légende', '30 jours de suite', streak >= 30],
     ['💎', '500 XP', 'Cumuler 500 XP', st.xp >= 500],
+    ['🧭', 'Curieux', 'Commencer 3 parcours différents', available().filter((s) => allLessons(s).some((x) => store.lessonDone(s.id, x.lesson.id))).length >= 3],
   ];
 }
 
 function renderProfile() {
   const st = store.get();
-  const s = SUBJECTS.find((x) => x.available);
-  const lessons = allLessons(s).filter((x) => store.lessonDone(s.id, x.lesson.id)).length;
+  const lessons = lessonsDoneAll();
   const days = Object.values(st.activity).filter((a) => a.minutes > 0 || a.xp > 0).length;
   const week = [6, 5, 4, 3, 2, 1, 0].map((i) => {
     const d = addDays(new Date(), -i);
@@ -236,6 +243,7 @@ function route() {
   if (isLearning(r)) learnStart = Date.now();
 
   let theme = 'home', title = APP_NAME, back = '', tab = r || 'home';
+  if (['sujet', 'module', 'lecon', 'quiz'].includes(r) && getSubject(a)?.available) localStorage.setItem('lastSubject', a);
   const subjTheme = (sid) => getSubject(sid)?.theme || 'home';
   view.onclick = null;
 
