@@ -9,6 +9,8 @@ Application web installable (PWA) : fonctionne sur iPhone et sur PC, même hors 
   boîtes, entretien, moteurs VW / BMW / Audi à choisir ou éviter, hybride et électrique).
 - **Parcours Mécanique moto** : 7 modules, 21 leçons, 56 questions (architectures, transmission,
   marques japonaises, européennes et américaines, achat d'occasion, nouveautés).
+- **Parcours Géopolitique & carte du monde** : 11 modules, 38 leçons, 240 questions (les 194 pays et
+  leurs capitales par continent, ONU/OTAN/BRICS, grandes puissances, conflits, ressources).
 - **Encadrés « Et en France ? »** aux couleurs françaises, toujours séparés du contenu belge.
 - **Révisions** : les questions ratées reviennent (le jour même, puis 1, 3, 7, 14 jours plus tard).
 - **Agenda** : vues jour / semaine / mois, événements récurrents, rappels, export `.ics` vers le calendrier de l'iPhone.
@@ -36,4 +38,4 @@ Sur iPhone : Safari → bouton Partager → « Sur l'écran d'accueil ».
 
 ## Prochaines étapes prévues
 1. Synchronisation téléphone ⇄ PC et vrais rappels « application fermée » (Supabase + notifications push).
-2. Parcours Géopolitique & carte du monde, Économie.
+2. Parcours Économie.

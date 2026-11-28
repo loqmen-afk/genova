@@ -40,6 +40,19 @@ export function nextStep(s) {
 
 const OFFSETS = [0, 46, 70, 46, 0, -46, -70, -46];
 
+// Tire n questions en piochant à tour de rôle dans chaque module,
+// pour qu'un gros module (ex : 54 capitales africaines) n'écrase pas les autres.
+function balancedSample(groups, n) {
+  const pools = shuffle(groups.map((g) => shuffle(g)).filter((g) => g.length));
+  const out = [];
+  while (out.length < n && pools.some((p) => p.length)) {
+    for (const p of pools) { if (p.length && out.length < n) out.push(p.pop()); }
+  }
+  return shuffle(out);
+}
+
+const quizSize = (m) => m.quizCount ? Math.min(m.quizCount, m.quiz.length) : m.quiz.length;
+
 // ---------- Liste des parcours ----------
 export function renderParcours(view) {
   view.innerHTML = `
@@ -143,7 +156,7 @@ export function renderModule(view, sid, mid) {
     </ol>
     <a class="quiz-card" href="#/quiz/${s.id}/module/${m.id}">
       <span class="qc-emoji">${st.mastered ? '🏆' : '❓'}</span>
-      <span><b>Quiz du module</b><small>${m.quiz.length} questions${st.quiz ? ` · meilleur score ${st.quiz.best}%` : ''}</small></span>
+      <span><b>Quiz du module</b><small>${m.quizCount ? `${quizSize(m)} questions au hasard parmi ${m.quiz.length}` : `${m.quiz.length} questions`}${st.quiz ? ` · meilleur score ${st.quiz.best}%` : ''}</small></span>
       <span class="chev">›</span>
     </a>
     ${!st.complete ? '<p class="muted center small">Conseil : fais les leçons avant le quiz, mais tu es libre de le tenter quand tu veux.</p>' : ''}`;
@@ -254,7 +267,7 @@ export function renderLesson(view, sid, lid) {
 }
 
 // ---------- Lecteur de quiz (modules, bilans, examen, révisions) ----------
-function runQuiz(view, { title, list, exitHref, review = false, onFinish }) {
+function runQuiz(view, { title, list, exitHref, review = false, onFinish, redraw }) {
   if (!list.length) {
     view.innerHTML = `<div class="result"><div class="result-emoji">✨</div><h2>Rien à réviser</h2><p class="muted">Tout est à jour pour aujourd’hui.</p><a class="btn primary block" href="${exitHref}">Retour</a></div>`;
     return;
@@ -313,7 +326,7 @@ function runQuiz(view, { title, list, exitHref, review = false, onFinish }) {
         </div>
       </div>`;
     view.querySelector('[data-retry]').addEventListener('click', () => {
-      list = shuffle(list); i = 0; correct = 0; mistakes.length = 0; draw();
+      list = redraw ? redraw() : shuffle(list); i = 0; correct = 0; mistakes.length = 0; draw();
     });
   };
 
@@ -328,19 +341,20 @@ export function renderQuiz(view, sid, kind, id) {
   let title, list, qid;
   if (kind === 'module') {
     const m = findModule(s, id);
-    title = `Quiz · ${m.title}`; list = shuffle(qs(m)); qid = m.id;
+    title = `Quiz · ${m.title}`; list = sample(qs(m), quizSize(m)); qid = m.id;
   } else if (kind === 'bilan') {
     const part = s.parts.find((p) => p.id === id);
     title = part.bilan.title;
-    list = sample(part.modules.flatMap((mid) => qs(findModule(s, mid))), part.bilan.count);
+    list = balancedSample(part.modules.map((mid) => qs(findModule(s, mid))), part.bilan.count);
     qid = part.bilan.id;
   } else {
     title = 'Examen final';
-    list = sample(mainModules(s).flatMap(qs), s.finalExam.count);
+    list = balancedSample(mainModules(s).map(qs), s.finalExam.count);
     qid = 'examen';
   }
   runQuiz(view, {
     title, list,
+    redraw: kind === 'module' && findModule(s, id).quizCount ? () => sample(qs(findModule(s, id)), quizSize(findModule(s, id))) : null,
     exitHref: kind === 'module' ? `#/module/${s.id}/${id}` : `#/sujet/${s.id}`,
     onFinish: (pct) => store.recordQuiz(s.id, qid, pct),
   });

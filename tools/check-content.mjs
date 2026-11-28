@@ -2,7 +2,8 @@
 import belgique from '../app/content/belgique.js';
 import auto from '../app/content/auto.js';
 import moto from '../app/content/moto.js';
-for (const s of [belgique, auto, moto]) {
+import geo from '../app/content/geo.js';
+for (const s of [belgique, auto, moto, geo]) {
 const ids = new Set(); let errors = 0, q = 0, l = 0;
 const err = (m) => { errors++; console.log('ERREUR', m); };
 for (const m of s.modules) {
@@ -14,7 +15,7 @@ for (const m of s.modules) {
   for (const x of m.quiz) {
     q++;
     if (ids.has(x.id)) err('id dupliqué ' + x.id); ids.add(x.id);
-    if (!x.a || !x.w?.length || x.w.includes(x.a)) err('quiz ' + x.id);
+    if (!x.a || !x.w?.length || x.w.includes(x.a) || new Set(x.w).size !== x.w.length) err('quiz ' + x.id);
   }
 }
 for (const p of s.parts) for (const mid of p.modules) if (!s.modules.find((m) => m.id === mid)) err('module manquant ' + mid);

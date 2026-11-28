@@ -617,3 +617,8 @@ input:disabled { opacity: .4; }
   --on-accent: #ffffff;
   --glow: rgba(255, 45, 70, .3);
 }
+
+/* Tableaux pays / capitales */
+.tbl.atlas td { padding: 6px; }
+.tbl.atlas td:first-child { font-weight: 600; }
+.tbl.atlas td:last-child { color: var(--accent); }

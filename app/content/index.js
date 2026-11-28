@@ -3,15 +3,13 @@
 import belgique from './belgique.js';
 import auto from './auto.js';
 import moto from './moto.js';
+import geo from './geo.js';
 
 export const SUBJECTS = [
   { ...belgique, available: true },
   { ...auto, available: true },
   { ...moto, available: true },
-  {
-    id: 'geo', title: 'Géopolitique & carte du monde', emoji: '🌍', theme: 'geo', available: false,
-    tagline: 'Les pays, les capitales, les alliances et les conflits qui façonnent le monde.',
-  },
+  { ...geo, available: true },
   {
     id: 'eco', title: 'Économie', emoji: '💶', theme: 'eco', available: false,
     tagline: 'PIB, inflation, banques centrales, commerce mondial et économie belge.',
