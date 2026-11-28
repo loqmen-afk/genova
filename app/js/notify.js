@@ -1,11 +1,49 @@
 // Notifications.
-// Version actuelle : les rappels partent quand l'application est ouverte (ou en arrière-plan sur PC).
-// Sur iPhone, une application web en arrière-plan est mise en pause : pour des rappels garantis
-// même app fermée, il faudra l'envoi "push" depuis le serveur (étape Supabase), ou exporter
-// l'agenda vers le calendrier de l'iPhone (.ics) qui gère lui-même les alarmes.
+// - Avec un compte connecté et le push activé : c'est le serveur (Supabase) qui envoie les rappels,
+//   même quand l'application est fermée, y compris sur iPhone (appli installée, iOS 16.4+).
+// - Sinon : rappels locaux, envoyés seulement quand l'application est ouverte.
 import * as store from './store.js';
 import { dayKey, addDays } from './store.js';
 import { occurrencesOn } from './agenda.js';
+import { VAPID_PUBLIC_KEY } from './config.js';
+import * as cloud from './cloud.js';
+
+export const pushSupported = () => 'PushManager' in window && 'serviceWorker' in navigator && !!VAPID_PUBLIC_KEY;
+// Le serveur gère-t-il les rappels pour cet appareil ?
+export const serverPush = () => !!store.get().settings.push && !!cloud.user() && permission() === 'granted';
+
+function b64ToBytes(b64) {
+  const pad = '='.repeat((4 - (b64.length % 4)) % 4);
+  const raw = atob((b64 + pad).replace(/-/g, '+').replace(/_/g, '/'));
+  return Uint8Array.from(raw, (c) => c.charCodeAt(0));
+}
+
+// Active les rappels envoyés par le serveur sur cet appareil.
+export async function enablePush() {
+  if (!pushSupported()) throw new Error('Cet appareil ne gère pas les notifications push. Sur iPhone : installe d’abord l’appli sur l’écran d’accueil.');
+  if (!cloud.user()) throw new Error('Connecte-toi d’abord à ton compte.');
+  const res = await Notification.requestPermission();
+  if (res !== 'granted') throw new Error('Notifications refusées. Autorise-les dans les réglages du téléphone ou du navigateur.');
+  const reg = await navigator.serviceWorker.ready;
+  let sub = await reg.pushManager.getSubscription();
+  if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64ToBytes(VAPID_PUBLIC_KEY) });
+  await cloud.saveSubscription(sub);
+  store.update((s) => { s.settings.notify = true; s.settings.push = true; });
+  await cloud.syncNow();
+}
+
+export async function disablePush() {
+  try {
+    const reg = await navigator.serviceWorker.ready;
+    const sub = await reg.pushManager.getSubscription();
+    if (sub) {
+      if (cloud.user()) await cloud.deleteSubscription(sub.endpoint).catch(() => {});
+      await sub.unsubscribe();
+    }
+  } finally {
+    store.update((s) => { s.settings.push = false; });
+  }
+}
 
 export const supported = () => 'Notification' in window && 'serviceWorker' in navigator;
 export const permission = () => (supported() ? Notification.permission : 'unsupported');
@@ -34,7 +72,7 @@ export async function show(title, body, url = './#/agenda') {
 
 function check() {
   const s = store.get();
-  if (!s.settings.notify || permission() !== 'granted') return;
+  if (!s.settings.notify || permission() !== 'granted' || serverPush()) return;
   const now = Date.now();
   const toSend = [];
 

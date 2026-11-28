@@ -1,0 +1,12 @@
+# Réglages Supabase de Genova (seules ces valeurs sont envoyées au projet en ligne).
+project_id = "genova"
+
+[auth]
+# Adresse vers laquelle renvoient les e-mails de confirmation et de mot de passe oublié.
+site_url = "https://loqmen-afk.github.io/genova/"
+additional_redirect_urls = ["https://loqmen-afk.github.io/genova/", "http://localhost:5173"]
+
+[functions.send-reminders]
+# Appelée chaque minute par le planificateur, sans jeton : elle ne fait qu'envoyer
+# les rappels déjà prévus (sans doublon). Le mode « test » exige, lui, un utilisateur connecté.
+verify_jwt = false

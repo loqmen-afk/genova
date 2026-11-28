@@ -20,3 +20,13 @@ export const REVIEW_DELAYS = [0, 1, 3, 7, 14];
 
 // Seuil (en %) pour considérer un quiz réussi.
 export const PASS_PCT = 70;
+
+// ---------- Compte et synchronisation (Supabase) ----------
+// Adresse du projet et clé publique (« anon » / « publishable ») : elles sont faites pour être
+// visibles dans le navigateur ; la sécurité repose sur les règles d'accès (RLS) de la base.
+export const SUPABASE_URL = '';
+export const SUPABASE_KEY = '';
+
+// Clé publique des notifications push (VAPID). La clé privée n'est jamais dans ce dépôt :
+// elle est stockée comme secret côté serveur.
+export const VAPID_PUBLIC_KEY = 'BDupIeIe-bb10Ue6R_Jn7aak-nOns_eFPRWuBFRTdnyjLo61BB9sFD4c_D_5emkOsuzvBnCibfNzYmXFxoiuRsY';

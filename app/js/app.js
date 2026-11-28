@@ -10,6 +10,7 @@ import {
 } from './learn.js';
 import { renderAgenda, occurrencesOn, longDate, CATEGORIES } from './agenda.js';
 import * as notify from './notify.js';
+import * as cloud from './cloud.js';
 
 const view = $('#view');
 
@@ -128,6 +129,125 @@ function badges() {
   ];
 }
 
+// ---------- Compte, synchronisation et rappels ----------
+function ago(t) {
+  const m = Math.round((Date.now() - t) / 60000);
+  return m < 1 ? 'à l’instant' : m < 60 ? `il y a ${m} min` : `il y a ${Math.round(m / 60)} h`;
+}
+
+function accountPanel() {
+  if (!cloud.configured()) {
+    return '<div class="panel"><h3>☁️ Compte et synchronisation</h3><p class="small muted">Bientôt disponible : le serveur n’est pas encore branché.</p></div>';
+  }
+  const u = cloud.user();
+  if (!u) {
+    return `<div class="panel account">
+      <h3>☁️ Ton compte</h3>
+      <p class="small muted">Connecte-toi pour retrouver ta progression et ton agenda sur ton téléphone <b>et</b> ton PC, et recevoir les rappels même quand l’appli est fermée.</p>
+      <form class="auth-form" data-auth novalidate>
+        <label>E-mail<input type="email" name="email" autocomplete="email" required></label>
+        <label>Mot de passe<input type="password" name="password" autocomplete="current-password" minlength="8" required></label>
+        <div class="row-btns">
+          <button class="btn primary grow" data-mode="in">Se connecter</button>
+          <button class="btn ghost grow" data-mode="up">Créer un compte</button>
+        </div>
+        <button type="button" class="linkish" data-forgot>Mot de passe oublié ?</button>
+      </form>
+    </div>`;
+  }
+  const st = cloud.syncStatus();
+  const line = st.state === 'syncing' ? '🔄 Synchronisation…'
+    : st.state === 'error' ? `<span class="ko-txt">⚠️ ${esc(st.error)}</span>`
+    : st.at ? `<span class="ok-txt">✅ Synchronisé ${ago(st.at)}</span>` : '';
+  return `<div class="panel account">
+    <h3>☁️ Ton compte</h3>
+    <p class="small">Connecté : <b>${esc(u.email || '')}</b></p>
+    <p class="small" data-sync-line>${line}</p>
+    <div class="row-btns">
+      <button class="btn ghost" data-sync>Synchroniser maintenant</button>
+      <button class="btn ghost" data-logout>Se déconnecter</button>
+    </div>
+  </div>`;
+}
+
+function notifPanel() {
+  const st = store.get();
+  const perm = notify.permission();
+  let body;
+  if (notify.isIOS() && !notify.isStandalone()) {
+    body = '<p class="small">Sur iPhone, les notifications ne marchent qu’une fois l’application <b>installée sur l’écran d’accueil</b> (voir plus bas), puis ouverte depuis son icône.</p>';
+  } else if (notify.serverPush()) {
+    body = `<p class="small ok-txt">✅ Rappels activés sur cet appareil, même quand l’appli est fermée.</p>
+      <div class="row-btns"><button class="btn ghost" data-test-push>Envoyer une notification de test</button><button class="btn ghost" data-disable-push>Désactiver ici</button></div>`;
+  } else if (perm === 'denied') {
+    body = '<p class="small ko-txt">Bloquées. Réautorise-les dans les réglages du téléphone ou du navigateur.</p>';
+  } else if (cloud.configured() && cloud.user() && notify.pushSupported()) {
+    body = '<button class="btn primary" data-enable-push>Activer les rappels sur cet appareil</button><p class="small muted">À faire une fois sur chaque appareil (téléphone, PC).</p>';
+  } else if (perm === 'unsupported') {
+    body = '<p class="small">Ce navigateur ne gère pas les notifications.</p>';
+  } else {
+    body = `${cloud.configured() ? '<p class="small muted">Connecte-toi à ton compte (en haut) pour recevoir les rappels même quand l’appli est fermée.</p>' : ''}
+      ${perm === 'granted' && st.settings.notify
+        ? '<p class="small ok-txt">Rappels locaux activés (appli ouverte).</p><button class="btn ghost" data-test-notif>Tester</button>'
+        : '<button class="btn ghost" data-enable-notif>Activer les rappels quand l’appli est ouverte</button>'}`;
+  }
+  return `<div class="panel">
+    <h3>🔔 Rappels</h3>
+    ${body}
+    <label class="field">Rappel quotidien pour apprendre (si tu n’as encore rien fait ce jour-là)
+      <input type="time" data-study value="${st.settings.studyReminder || ''}">
+    </label>
+    <p class="small muted">Les rappels des événements se règlent dans l’Agenda, événement par événement. Tu peux aussi les envoyer dans le calendrier du téléphone avec « Ajouter à mon calendrier ».</p>
+  </div>`;
+}
+
+function wireAccount() {
+  const f = view.querySelector('[data-auth]');
+  if (f) {
+    let mode = 'in';
+    f.querySelectorAll('[data-mode]').forEach((b) => b.addEventListener('click', () => { mode = b.dataset.mode; }));
+    const setBusy = (busy) => f.querySelectorAll('button').forEach((b) => { b.disabled = busy; });
+    f.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const email = f.elements.email.value.trim();
+      const password = f.elements.password.value;
+      if (!email || !password) { toast('Remplis l’e-mail et le mot de passe'); return; }
+      if (mode === 'up' && password.length < 8) { toast('Mot de passe : 8 caractères minimum'); return; }
+      setBusy(true);
+      try {
+        if (mode === 'up') {
+          const r = await cloud.signUp(email, password);
+          if (r === 'confirm') {
+            toast('Compte créé ! Ouvre l’e-mail reçu pour confirmer ton adresse, puis connecte-toi ici.');
+            setBusy(false);
+            return;
+          }
+        } else {
+          await cloud.signIn(email, password);
+        }
+        toast('Connecté ✅');
+        await cloud.syncNow();
+        renderProfile();
+      } catch (err) {
+        toast(err.message);
+        setBusy(false);
+      }
+    });
+    f.querySelector('[data-forgot]').addEventListener('click', async () => {
+      const email = f.elements.email.value.trim();
+      if (!email) { toast('Écris d’abord ton e-mail'); return; }
+      try { await cloud.resetPassword(email); toast('E-mail de réinitialisation envoyé'); } catch (err) { toast(err.message); }
+    });
+  }
+  view.querySelector('[data-sync]')?.addEventListener('click', async () => { await cloud.syncNow(); renderProfile(); });
+  view.querySelector('[data-logout]')?.addEventListener('click', async () => {
+    if (!confirm('Te déconnecter ? Tes données restent sur cet appareil et dans ton compte.')) return;
+    if (notify.serverPush()) await notify.disablePush().catch(() => {});
+    await cloud.signOut();
+    toast('Déconnecté');
+    renderProfile();
+  });
+}
 function renderProfile() {
   const st = store.get();
   const lessons = lessonsDoneAll();
@@ -137,11 +257,9 @@ function renderProfile() {
     return { label: ['D', 'L', 'M', 'M', 'J', 'V', 'S'][d.getDay()], min: st.activity[dayKey(d)]?.minutes || 0 };
   });
   const maxMin = Math.max(DAILY_GOAL_MIN, ...week.map((w) => w.min));
-  const perm = notify.permission();
-  const ios = notify.isIOS();
-
   view.innerHTML = `
     <section class="intro"><h2>Ton profil</h2></section>
+    ${accountPanel()}
     <div class="stats-grid four">
       <div class="stat"><b>${st.xp}</b><small>XP</small></div>
       <div class="stat"><b>${store.streak()}</b><small>jours de suite</small></div>
@@ -162,19 +280,7 @@ function renderProfile() {
       <div class="badges">${badges().map(([e, n, d, ok]) => `<div class="badge ${ok ? 'on' : ''}" title="${d}"><span>${e}</span><b>${n}</b><small>${d}</small></div>`).join('')}</div>
     </div>
 
-    <div class="panel">
-      <h3>🔔 Notifications</h3>
-      ${perm === 'unsupported' ? `<p class="small">${ios && !notify.isStandalone()
-        ? 'Sur iPhone, les notifications ne marchent qu’une fois l’application installée sur l’écran d’accueil (voir plus bas).'
-        : 'Ce navigateur ne gère pas les notifications.'}</p>`
-      : perm === 'granted' && st.settings.notify ? `<p class="small ok-txt">Activées sur cet appareil.</p><button class="btn ghost" data-test-notif>Envoyer une notification de test</button>`
-      : perm === 'denied' ? '<p class="small ko-txt">Bloquées. Réautorise-les dans les réglages du navigateur ou du téléphone.</p>'
-      : '<button class="btn primary" data-enable-notif>Activer les notifications</button>'}
-      <label class="field">Rappel quotidien pour apprendre
-        <input type="time" data-study value="${st.settings.studyReminder || ''}">
-      </label>
-      <p class="small muted">Pour l’instant, les rappels partent quand l’application est ouverte. Sur iPhone, une app web en arrière-plan est mise en pause. Pour être sûr d’être prévenu, utilise <b>« Ajouter à mon calendrier »</b> dans l’Agenda : le calendrier de l’iPhone gérera les alarmes. Les vrais rappels « app fermée » arriveront avec la synchronisation.</p>
-    </div>
+${notifPanel()}
 
     <div class="panel">
       <h3>📱 Installer sur iPhone</h3>
@@ -188,8 +294,8 @@ function renderProfile() {
     </div>
 
     <div class="panel">
-      <h3>☁️ Synchronisation téléphone ⇄ PC</h3>
-      <p class="small">Bientôt : connexion à ton compte pour retrouver la même progression et le même agenda partout. En attendant, tu peux transférer tes données avec une sauvegarde :</p>
+      <h3>💾 Sauvegarde manuelle</h3>
+      <p class="small muted">Un fichier de secours de toutes tes données, à garder ou à importer sur un autre appareil.</p>
       <div class="row-btns">
         <button class="btn ghost" data-export>Exporter mes données</button>
         <label class="btn ghost">Importer<input type="file" accept="application/json,.json" data-import hidden></label>
@@ -199,8 +305,25 @@ function renderProfile() {
     <div class="panel danger">
       <button class="btn danger-ghost" data-reset>Tout réinitialiser</button>
     </div>
-    <p class="center small muted">${APP_NAME} · version 1</p>`;
+    <p class="center small muted">${APP_NAME} · version 2</p>`;
 
+  wireAccount();
+  view.querySelector('[data-enable-push]')?.addEventListener('click', async (e) => {
+    e.target.disabled = true;
+    try { await notify.enablePush(); toast('Rappels activés sur cet appareil 🔔'); } catch (err) { toast(err.message); }
+    renderProfile();
+  });
+  view.querySelector('[data-disable-push]')?.addEventListener('click', async () => {
+    await notify.disablePush(); toast('Rappels désactivés sur cet appareil'); renderProfile();
+  });
+  view.querySelector('[data-test-push]')?.addEventListener('click', async (e) => {
+    e.target.disabled = true;
+    try {
+      const r = await cloud.callFunction('send-reminders', { test: true });
+      toast(r.sent ? 'Notification envoyée : elle arrive dans quelques secondes' : 'Aucun appareil abonné trouvé');
+    } catch (err) { toast(err.message); }
+    e.target.disabled = false;
+  });
   view.querySelector('[data-enable-notif]')?.addEventListener('click', async () => {
     const r = await notify.enable();
     toast(r === 'granted' ? 'Notifications activées' : 'Notifications non autorisées');
@@ -275,8 +398,22 @@ function route() {
 }
 
 window.addEventListener('hashchange', route);
-route();
-notify.startScheduler();
+
+// Après une synchronisation, on met à jour l'écran (sauf en pleine leçon, quiz ou formulaire).
+window.addEventListener('store-change', (e) => {
+  if (e.detail?.fromSync && !isLearning(currentRoute) && document.querySelector('#modal').hidden
+    && !view.querySelector('[data-auth]')) route();
+});
+window.addEventListener('cloud-status', () => {
+  if (currentRoute === 'profil' && view.querySelector('[data-sync-line]')) renderProfile();
+});
+
+(async () => {
+  if (await cloud.consumeHashTokens()) toast('Adresse confirmée : tu es connecté ✅');
+  route();
+  notify.startScheduler();
+  cloud.startSync();
+})();
 
 if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('sw.js').catch((e) => console.warn('Service worker non enregistré', e));

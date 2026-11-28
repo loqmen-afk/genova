@@ -14,8 +14,9 @@ const blank = () => ({
   events: [],         // agenda
   eventDone: {},      // { 'idEvenement|AAAA-MM-JJ': true }
   notified: {},       // rappels déjà envoyés
-  settings: { notify: false, defaultReminder: 10, studyReminder: '' },
-  updatedAt: Date.now(),
+  settings: { notify: false, push: false, defaultReminder: 10, studyReminder: '' },
+  agendaAt: 0,        // dernière modification de l'agenda (pour la synchronisation)
+  updatedAt: 0,
 });
 
 let state = load();
@@ -33,7 +34,14 @@ function load() {
 function save() {
   state.updatedAt = Date.now();
   localStorage.setItem(KEY, JSON.stringify(state));
-  window.dispatchEvent(new CustomEvent('store-change'));
+  window.dispatchEvent(new CustomEvent('store-change', { detail: { fromSync: false } }));
+}
+
+// Remplace les données par la version fusionnée venant du serveur (sans relancer d'envoi).
+export function replace(data) {
+  state = { ...blank(), ...data };
+  localStorage.setItem(KEY, JSON.stringify(state));
+  window.dispatchEvent(new CustomEvent('store-change', { detail: { fromSync: true } }));
 }
 
 export const get = () => state;

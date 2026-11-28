@@ -139,7 +139,7 @@ export function renderAgenda(view, mode = 'semaine', key = dayKey()) {
     const t = e.target.closest('[data-toggle],[data-edit],[data-add],[data-day],[data-ics]');
     if (!t) return;
     if (t.dataset.toggle) {
-      store.update((s) => { if (s.eventDone[t.dataset.toggle]) delete s.eventDone[t.dataset.toggle]; else s.eventDone[t.dataset.toggle] = true; });
+      store.update((s) => { s.agendaAt = Date.now(); if (s.eventDone[t.dataset.toggle]) delete s.eventDone[t.dataset.toggle]; else s.eventDone[t.dataset.toggle] = true; });
       renderAgenda(view, mode, key);
     } else if (t.dataset.edit) {
       editEvent(store.get().events.find((x) => x.id === t.dataset.edit), t.dataset.date, () => renderAgenda(view, mode, key));
@@ -234,6 +234,7 @@ export function editEvent(ev, dateKey, onDone) {
         notes: f.elements.notes.value.trim(),
       };
       store.update((s) => {
+        s.agendaAt = Date.now();
         const i = s.events.findIndex((x) => x.id === updated.id);
         if (i >= 0) s.events[i] = updated; else s.events.push(updated);
         // L'horaire a pu changer : on autorise un nouveau rappel.
@@ -244,12 +245,12 @@ export function editEvent(ev, dateKey, onDone) {
       onDone?.();
     });
     card.querySelector('[data-del-one]')?.addEventListener('click', () => {
-      store.update((s) => { const x = s.events.find((y) => y.id === ev.id); x.exdates = [...(x.exdates || []), dateKey]; });
+      store.update((s) => { s.agendaAt = Date.now(); const x = s.events.find((y) => y.id === ev.id); x.exdates = [...(x.exdates || []), dateKey]; });
       closeModal(); toast('Supprimé pour ce jour'); onDone?.();
     });
     card.querySelector('[data-del-all]')?.addEventListener('click', () => {
       if (!confirm('Supprimer définitivement cet événement ?')) return;
-      store.update((s) => { s.events = s.events.filter((y) => y.id !== ev.id); });
+      store.update((s) => { s.agendaAt = Date.now(); s.events = s.events.filter((y) => y.id !== ev.id); });
       closeModal(); toast('Événement supprimé'); onDone?.();
     });
     if (isNew) f.elements.title.focus();

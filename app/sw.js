@@ -1,6 +1,6 @@
 // Service worker : met l'application en cache pour qu'elle fonctionne hors connexion,
 // et affiche les notifications de l'agenda.
-const VERSION = 'v5';
+const VERSION = 'v6';
 const CACHE = `app-${VERSION}`;
 const SHELL = [
   './',
@@ -14,6 +14,7 @@ const SHELL = [
   'js/learn.js',
   'js/agenda.js',
   'js/notify.js',
+  'js/cloud.js',
   'content/index.js',
   'content/belgique.js',
   'content/auto.js',

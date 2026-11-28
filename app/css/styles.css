@@ -622,3 +622,9 @@ input:disabled { opacity: .4; }
 .tbl.atlas td { padding: 6px; }
 .tbl.atlas td:first-child { font-weight: 600; }
 .tbl.atlas td:last-child { color: var(--accent); }
+
+/* Compte */
+.auth-form { display: flex; flex-direction: column; gap: 10px; margin-top: 8px; }
+.auth-form label { display: flex; flex-direction: column; gap: 4px; font-size: .85rem; font-weight: 600; color: var(--muted); }
+.linkish { background: none; border: 0; color: var(--accent); cursor: pointer; font-size: .85rem; align-self: flex-start; padding: 4px 0; }
+.panel.account { border-color: color-mix(in srgb, var(--accent) 45%, var(--line)); }
