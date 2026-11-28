@@ -5,6 +5,7 @@ import auto from './auto.js';
 import moto from './moto.js';
 import geo from './geo.js';
 import eco from './eco.js';
+import adab from './adab.js';
 
 export const SUBJECTS = [
   { ...belgique, available: true },
@@ -12,6 +13,7 @@ export const SUBJECTS = [
   { ...moto, available: true },
   { ...geo, available: true },
   { ...eco, available: true },
+  { ...adab, available: true },
 ];
 
 export const getSubject = (id) => SUBJECTS.find((s) => s.id === id);

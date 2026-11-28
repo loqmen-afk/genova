@@ -628,3 +628,33 @@ input:disabled { opacity: .4; }
 .auth-form label { display: flex; flex-direction: column; gap: 4px; font-size: .85rem; font-weight: 600; color: var(--muted); }
 .linkish { background: none; border: 0; color: var(--accent); cursor: pointer; font-size: .85rem; align-self: flex-start; padding: 4px 0; }
 .panel.account { border-color: color-mix(in srgb, var(--accent) 45%, var(--line)); }
+
+/* Débat et bon comportement : bleu nuit, or et turquoise */
+[data-theme="adab"] {
+  --bg: #0a0f1c;
+  --surface: #131a2c;
+  --surface2: #1b2440;
+  --line: #2a3557;
+  --text: #f1eee4;
+  --muted: #a9b0c6;
+  --accent: #d9b44a;
+  --accent2: #2bb3a3;
+  --on-accent: #1a1405;
+  --glow: rgba(217, 180, 74, .28);
+}
+
+/* Versets et hadiths */
+blockquote.ayah, blockquote.hadith {
+  margin: 10px 0; padding: 12px 14px; border-radius: 12px; background: var(--surface2);
+  border-left: 4px solid var(--accent);
+}
+blockquote.hadith { border-left-color: var(--accent2); }
+blockquote.ayah p, blockquote.hadith p { margin: 0 0 6px; font-size: 1.02rem; line-height: 1.6; }
+blockquote.ayah p::before, blockquote.hadith p::before { content: "« "; }
+blockquote.ayah p::after, blockquote.hadith p::after { content: " »"; }
+blockquote cite { display: block; font-style: normal; font-size: .78rem; color: var(--muted); }
+.video-links { list-style: none; padding: 0; margin: 8px 0; display: flex; flex-direction: column; gap: 8px; }
+.video-links a {
+  display: block; padding: 12px 14px; border-radius: 12px; background: var(--surface2);
+  border: 1px solid var(--line); color: var(--text); font-weight: 600;
+}
