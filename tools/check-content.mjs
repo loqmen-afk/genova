@@ -3,7 +3,8 @@ import belgique from '../app/content/belgique.js';
 import auto from '../app/content/auto.js';
 import moto from '../app/content/moto.js';
 import geo from '../app/content/geo.js';
-for (const s of [belgique, auto, moto, geo]) {
+import eco from '../app/content/eco.js';
+for (const s of [belgique, auto, moto, geo, eco]) {
 const ids = new Set(); let errors = 0, q = 0, l = 0;
 const err = (m) => { errors++; console.log('ERREUR', m); };
 for (const m of s.modules) {
