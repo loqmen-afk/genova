@@ -203,8 +203,65 @@ function cardHTML(c) {
         </div>
         <div class="feedback" hidden></div>
       </div>`;
+    case 'spot': {
+      const total = c.parts.filter((p) => p[1]).length;
+      const head = c.kind === 'email'
+        ? `<div class="msg-head">${c.from ? `<b>De :</b> ${c.from}<br>` : ''}<b>Objet :</b> ${c.subject || ''}</div>`
+        : `<div class="msg-head ${c.kind}"><b>${c.from}</b>${c.kind === 'sms' ? '<small> · SMS</small>' : c.kind === 'whatsapp' ? '<small> · WhatsApp</small>' : ''}</div>`;
+      return `<div class="exo" data-spot>
+        <div class="check-tag">🕵️ Démasque l’arnaque</div>
+        <h3>${c.h || `Touche les ${total} indices suspects`}</h3>
+        <p class="small muted">Exercice : message frauduleux fictif, à but pédagogique.</p>
+        <div class="msg msg-${c.kind}">${head}<div class="msg-body">${c.parts.map((p, n) => `<span class="spot-seg" data-i="${n}">${p[0]}</span>`).join('')}</div></div>
+        <p class="spot-count small"><b data-found>0</b> / ${total} indices trouvés</p>
+        <ol class="spot-list small"></ol>
+        <button class="linkish" data-reveal hidden>Afficher les indices restants</button>
+        <div class="feedback" hidden></div>
+      </div>`;
+    }
     default: return '';
   }
+}
+
+// Exercice « démasque l'arnaque » : toucher chaque passage suspect du message.
+function wireSpot(root, c, onDone) {
+  const total = c.parts.filter((p) => p[1]).length;
+  const list = root.querySelector('.spot-list');
+  const fb = root.querySelector('.feedback');
+  const reveal = root.querySelector('[data-reveal]');
+  let found = 0, errors = 0, done = false;
+  const mark = (seg) => {
+    const p = c.parts[seg.dataset.i];
+    seg.classList.add('found');
+    found++;
+    root.querySelector('[data-found]').textContent = found;
+    list.insertAdjacentHTML('beforeend', `<li><b>${p[0].replace(/<[^>]+>/g, '').trim().slice(0, 60)}</b> : ${p[1]}</li>`);
+  };
+  const finish = () => {
+    done = true;
+    reveal.hidden = true;
+    fb.hidden = false;
+    fb.className = `feedback ${errors <= 1 ? 'ok' : 'ko'}`;
+    fb.innerHTML = `<b>${errors === 0 ? 'Œil de lynx : sans erreur !' : `Terminé (${errors} touche${errors > 1 ? 's' : ''} sur un passage normal)`}</b>${c.x ? `<p>${c.x}</p>` : ''}`;
+    onDone(errors <= 1);
+  };
+  root.querySelector('.msg-body').addEventListener('click', (e) => {
+    const seg = e.target.closest('.spot-seg');
+    if (!seg || done || seg.classList.contains('found')) return;
+    if (c.parts[seg.dataset.i][1]) {
+      mark(seg);
+      if (found === total) finish();
+    } else {
+      errors++;
+      seg.classList.add('miss');
+      setTimeout(() => seg.classList.remove('miss'), 500);
+      if (errors >= 3) reveal.hidden = false;
+    }
+  });
+  reveal.addEventListener('click', () => {
+    root.querySelectorAll('.spot-seg').forEach((seg) => { if (c.parts[seg.dataset.i][1] && !seg.classList.contains('found')) mark(seg); });
+    finish();
+  });
 }
 
 // Exercice « remettre dans l'ordre » : on touche les éléments dans le bon ordre.
@@ -305,7 +362,7 @@ export function renderLesson(view, sid, lid) {
 
   const draw = () => {
     const c = cards[i];
-    const needsAnswer = ['check', 'order', 'match'].includes(c.t);
+    const needsAnswer = ['check', 'order', 'match', 'spot'].includes(c.t);
     view.innerHTML = `
       <div class="player">
         <div class="player-top">
@@ -326,6 +383,7 @@ export function renderLesson(view, sid, lid) {
     if (c.t === 'check') wireOptions(view.querySelector('[data-check]'), c, unlock);
     if (c.t === 'order') wireOrder(view.querySelector('[data-order]'), c, unlock);
     if (c.t === 'match') wireMatch(view.querySelector('[data-match]'), c, unlock);
+    if (c.t === 'spot') wireSpot(view.querySelector('[data-spot]'), c, unlock);
     next.addEventListener('click', () => { if (i < cards.length - 1) { i++; draw(); window.scrollTo(0, 0); } else finish(); });
     view.querySelector('[data-prev]')?.addEventListener('click', () => { i--; draw(); });
   };

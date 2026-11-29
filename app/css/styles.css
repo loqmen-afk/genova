@@ -746,3 +746,38 @@ blockquote cite { display: block; font-style: normal; font-size: .78rem; color: 
 .engine-card .ed h4 { margin: 10px 0 4px; font-size: .85rem; color: var(--accent); text-transform: uppercase; letter-spacing: .04em; }
 .engine-card .ed ul { margin: 0; padding-left: 1.1em; }
 .verdict-legend { display: flex; gap: 12px; flex-wrap: wrap; font-size: .8rem; color: var(--muted); margin-bottom: 10px; }
+
+/* Exercice « démasque l'arnaque » */
+.msg { border-radius: 16px; overflow: hidden; border: 1px solid var(--line); margin: 10px 0; font-size: .95rem; }
+.msg-head { padding: 10px 14px; background: var(--surface2); border-bottom: 1px solid var(--line); line-height: 1.45; font-size: .85rem; }
+.msg-head small { color: var(--muted); }
+.msg-body { padding: 14px; background: #f4f5f7; color: #1b1e24; line-height: 1.7; }
+.msg-sms .msg-body, .msg-whatsapp .msg-body { background: transparent; }
+.msg-sms .msg-body { margin: 10px 14px 14px; padding: 12px 14px; border-radius: 16px 16px 16px 4px; background: #e9e9eb; color: #111; display: inline-block; }
+.msg-whatsapp .msg-body { margin: 10px 14px 14px; padding: 12px 14px; border-radius: 4px 14px 14px 14px; background: #1f2c33; color: #e9edef; display: inline-block; }
+.msg-whatsapp .msg-head { background: #202c33; color: #e9edef; }
+.spot-seg { cursor: pointer; border-radius: 4px; padding: 1px 0; transition: background .15s; }
+.spot-seg:hover { background: rgba(255, 200, 0, .25); }
+.spot-seg.found { background: rgba(255, 77, 109, .35); outline: 2px solid #ff4d6d; outline-offset: 1px; }
+.spot-seg.miss { animation: shake .3s; background: rgba(120, 120, 120, .3); }
+.spot-list { padding-left: 1.2em; margin: 6px 0; }
+.spot-list li { margin: 4px 0; }
+.spot-count { margin: 4px 0 0; }
+
+/* Boîte à outils cybersécurité */
+.tool-tabs { display: flex; gap: 6px; margin-bottom: 12px; flex-wrap: wrap; }
+.tool-panel { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 14px; }
+.url-break { font-family: ui-monospace, Consolas, monospace; font-size: .9rem; word-break: break-all; padding: 10px; border-radius: 10px; background: var(--surface2); margin: 10px 0; }
+.url-break .dom { background: var(--accent); color: var(--on-accent); border-radius: 4px; padding: 0 3px; font-weight: 700; }
+.url-break .sub { color: var(--muted); }
+.flag-list { list-style: none; padding: 0; margin: 8px 0; display: flex; flex-direction: column; gap: 6px; }
+.flag-list li { padding: 8px 10px; border-radius: 10px; background: var(--surface2); font-size: .9rem; }
+.flag-list li.bad { border-left: 4px solid var(--ko); }
+.flag-list li.warn { border-left: 4px solid #f5b83d; }
+.flag-list li.good { border-left: 4px solid var(--ok); }
+.meter { height: 12px; border-radius: 99px; background: var(--surface2); overflow: hidden; margin: 10px 0 4px; }
+.meter i { display: block; height: 100%; border-radius: inherit; transition: width .3s, background .3s; }
+.check-row { display: flex; gap: 10px; align-items: flex-start; padding: 10px 0; border-bottom: 1px solid var(--line); }
+.check-row:last-child { border-bottom: 0; }
+.check-row input { margin-top: 3px; }
+.check-row small { display: block; color: var(--muted); }

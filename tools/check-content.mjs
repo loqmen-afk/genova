@@ -7,7 +7,9 @@ import eco from '../app/content/eco.js';
 import adab from '../app/content/adab.js';
 import info from '../app/content/info.js';
 import reseau from '../app/content/reseau.js';
-import cyber from '../app/content/cyber.js';
+import cyberRaw from '../app/content/cyber.js';
+import { enrich } from '../app/content/cyber-plus.js';
+const cyber = enrich(cyberRaw);
 for (const s of [belgique, auto, moto, geo, eco, adab, info, reseau, cyber]) {
 const ids = new Set(); let errors = 0, q = 0, l = 0;
 const err = (m) => { errors++; console.log('ERREUR', m); };
@@ -15,7 +17,12 @@ for (const m of s.modules) {
   for (const les of m.lessons) {
     l++;
     if (ids.has(les.id)) err('id dupliqué ' + les.id); ids.add(les.id);
-    for (const c of les.cards) if (c.t === 'check' && (c.w.includes(c.a) || !c.a)) err('check ' + les.id + ' ' + c.q);
+    for (const c of les.cards) {
+      if (c.t === 'check' && (c.w.includes(c.a) || !c.a)) err('check ' + les.id + ' ' + c.q);
+      if (c.t === 'spot' && !c.parts.some((x) => x[1])) err('spot sans indice ' + les.id);
+      if (c.t === 'order' && (!c.items || c.items.length < 3)) err('order ' + les.id);
+      if (c.t === 'match' && (!c.pairs || new Set(c.pairs.map((x) => x[1])).size !== c.pairs.length)) err('match ' + les.id);
+    }
   }
   for (const x of m.quiz) {
     q++;

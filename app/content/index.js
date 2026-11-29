@@ -9,6 +9,7 @@ import adab from './adab.js';
 import info from './info.js';
 import reseau from './reseau.js';
 import cyber from './cyber.js';
+import { enrich as enrichCyber } from './cyber-plus.js';
 
 export const SUBJECTS = [
   { ...belgique, available: true },
@@ -18,7 +19,7 @@ export const SUBJECTS = [
   { ...eco, available: true },
   { ...info, available: true },
   { ...reseau, available: true },
-  { ...cyber, available: true },
+  { ...enrichCyber(cyber), available: true, tool: { href: '#/outil/cyber/lien', label: '🧰 Ouvrir la boîte à outils' }, updated: '18 modules · atelier anti-arnaques · boîte à outils · conseils 2025' },
   { ...adab, available: true },
 ];
 

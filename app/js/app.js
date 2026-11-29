@@ -12,6 +12,7 @@ import { renderAgenda, occurrencesOn, longDate, CATEGORIES } from './agenda.js';
 import * as notify from './notify.js';
 import * as cloud from './cloud.js';
 import { renderToolMoteurs } from './tool-moteurs.js';
+import { renderToolCyber } from './tool-cyber.js';
 
 const view = $('#view');
 
@@ -382,7 +383,11 @@ function route() {
     case 'revision': tab = 'revisions'; renderReviewSession(view, a); break;
     case 'agenda': theme = 'agenda'; title = 'Agenda'; renderAgenda(view, a, b && /^\d{4}-\d{2}-\d{2}$/.test(b) ? b : dayKey()); break;
     case 'profil': title = 'Profil'; renderProfile(); break;
-    case 'outil': theme = 'auto'; title = 'Fiches moteurs'; back = '#/sujet/auto'; tab = 'parcours'; renderToolMoteurs(view); break;
+    case 'outil':
+      tab = 'parcours';
+      if (a === 'cyber') { theme = 'cyber'; title = 'Boîte à outils'; back = '#/sujet/cyber'; renderToolCyber(view, b || 'lien'); }
+      else { theme = 'auto'; title = 'Fiches moteurs'; back = '#/sujet/auto'; renderToolMoteurs(view); }
+      break;
     default: location.hash = '#/'; return;
   }
 
