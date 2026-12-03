@@ -877,7 +877,7 @@ body.is-home .brand { display: flex; }
 body.is-home .topbar-title { display: none; }
 
 /* ---------- Accueil ---------- */
-body.is-home .view { max-width: 1120px; }
+body.is-wide .view { max-width: 1120px; }
 .home-hero { padding: 18px 4px 8px; max-width: 620px; }
 .hh-date { color: var(--accent2); font-size: .85rem; letter-spacing: .04em; margin-bottom: 4px; opacity: .9; }
 .home-hero h2 {
@@ -1054,3 +1054,61 @@ body.is-home .view { max-width: 1120px; }
 .glass-row small { color: var(--muted); }
 .ar-n { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 10px; background: var(--surface2); font-weight: 800; color: var(--accent); }
 .atelier-after { margin-top: 10px; }
+
+
+/* ============================================================
+   Accueil épuré : la citation du jour et la progression
+   ============================================================ */
+body.is-home .tabbar { display: none; }
+body.is-home { padding-bottom: 0; }
+@media (min-width: 900px) { body.is-home { padding-left: 0; } }
+body.is-home .topbar { background: linear-gradient(180deg, rgba(8, 6, 5, .55), rgba(8, 6, 5, 0)); border-bottom-color: transparent; backdrop-filter: none; -webkit-backdrop-filter: none; }
+[data-theme="home"] body.is-home #scene::after {
+  background:
+    radial-gradient(ellipse 70% 55% at 50% 40%, rgba(8, 6, 5, .55), rgba(8, 6, 5, 0) 70%),
+    linear-gradient(180deg, rgba(8, 6, 5, .35) 0%, rgba(8, 6, 5, 0) 30%, rgba(8, 6, 5, .5) 100%);
+}
+.home-min {
+  min-height: calc(100dvh - 70px - env(safe-area-inset-top));
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  text-align: center; padding: 0 8px 12vh;
+}
+.hm-date { color: var(--accent2); letter-spacing: .12em; text-transform: uppercase; font-size: .78rem; margin-bottom: 18px; text-shadow: 0 1px 8px rgba(0, 0, 0, .8); }
+.hm-quote { margin: 0; max-width: 820px; }
+.hm-quote p {
+  margin: 0; font: italic 400 clamp(1.7rem, 4.6vw, 3.2rem)/1.25 Georgia, "Times New Roman", serif;
+  color: #fbf3e4; text-shadow: 0 2px 24px rgba(0, 0, 0, .85), 0 1px 3px rgba(0, 0, 0, .6);
+}
+.hm-rule { display: block; width: 120px; height: 1px; margin: 22px auto 14px; background: linear-gradient(90deg, transparent, var(--accent), transparent); }
+.hm-quote cite { font-style: normal; color: var(--accent2); letter-spacing: .04em; text-shadow: 0 1px 8px rgba(0, 0, 0, .8); }
+.hm-progress {
+  display: block; width: min(420px, 100%); margin-top: 48px; padding: 14px 18px; border-radius: 16px; color: var(--text);
+  background: rgba(14, 10, 8, .5); border: 1px solid rgba(232, 180, 90, .25);
+  backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+}
+.hm-lv { display: flex; justify-content: space-between; align-items: baseline; font-size: .9rem; }
+.hm-lv span { color: var(--muted); }
+.hm-progress .progress { margin: 8px 0 0; height: 8px; background: rgba(255, 255, 255, .14); }
+
+/* Bouton ☰ et tiroir */
+.menu-btn { margin-left: 2px; }
+[data-theme="home"] .icon-btn { background: rgba(20, 14, 11, .6); border-color: rgba(232, 180, 90, .28); }
+.drawer { position: fixed; inset: 0; z-index: 60; }
+.drawer-backdrop { position: absolute; inset: 0; background: rgba(0, 0, 0, .5); opacity: 0; transition: opacity .2s; }
+.drawer-panel {
+  position: absolute; top: 0; right: 0; bottom: 0; width: min(340px, 88vw); overflow-y: auto;
+  padding: calc(14px + env(safe-area-inset-top)) 12px calc(14px + env(safe-area-inset-bottom));
+  background: #15100d; border-left: 1px solid rgba(232, 180, 90, .2);
+  transform: translateX(100%); transition: transform .22s ease; display: flex; flex-direction: column; gap: 2px;
+}
+.drawer.open .drawer-backdrop { opacity: 1; }
+.drawer.open .drawer-panel { transform: none; }
+.drawer-head { display: flex; align-items: center; gap: 10px; padding: 4px 6px 12px; color: #f6efe4; }
+.drawer-head .brand-name { flex: 1; }
+.drawer-head .brand-g { color: #e8b45a; border-color: #e8b45a; }
+.drawer-panel a { display: flex; align-items: center; gap: 12px; padding: 11px 10px; border-radius: 12px; color: #f6efe4; }
+.drawer-panel a:hover, .drawer-panel a:focus-visible { background: rgba(232, 180, 90, .1); }
+.mi-i { width: 26px; text-align: center; font-size: 1.15rem; }
+.mi-t { display: flex; flex-direction: column; min-width: 0; }
+.mi-t small { color: #bcab95; font-size: .8rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.drawer-panel hr { border: 0; border-top: 1px solid rgba(232, 180, 90, .14); margin: 6px 4px; width: auto; }

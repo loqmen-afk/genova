@@ -26,9 +26,36 @@ const QUOTES = [
   ['La patience est la clé de la réussite.', 'Proverbe arabe'],
   ['Investir dans le savoir rapporte les meilleurs intérêts.', 'Attribué à Benjamin Franklin'],
   ['Celui qui pose une question a l’air bête cinq minutes ; celui qui n’en pose pas le reste toute sa vie.', 'Proverbe chinois'],
+  ['Et dis : « Ô mon Seigneur, accroît mes connaissances. »', 'Coran, sourate Tâ-Hâ (20:114)'],
+  ['Quiconque emprunte un chemin à la recherche d’une science, Allah lui facilite un chemin vers le Paradis.', 'Hadith rapporté par Muslim'],
+  ['Lis ! Au nom de ton Seigneur qui a créé.', 'Coran, sourate Al-‘Alaq (96:1)'],
+  ['Un voyage de mille lieues commence toujours par un premier pas.', 'Lao Tseu'],
+  ['Il n’y a pas de vent favorable pour celui qui ne sait pas où il va.', 'Sénèque'],
+  ['Ce n’est pas parce que les choses sont difficiles que nous n’osons pas ; c’est parce que nous n’osons pas qu’elles sont difficiles.', 'Sénèque'],
+  ['Vis comme si tu devais mourir demain. Apprends comme si tu devais vivre toujours.', 'Attribué à Gandhi'],
+  ['Je ne perds jamais : soit je gagne, soit j’apprends.', 'Attribué à Nelson Mandela'],
+  ['Celui qui déplace une montagne commence par déplacer de petites pierres.', 'Attribué à Confucius'],
+  ['La lecture est à l’esprit ce que l’exercice est au corps.', 'Joseph Addison'],
+  ['Ce que nous savons est une goutte d’eau ; ce que nous ignorons est un océan.', 'Attribué à Isaac Newton'],
+  ['La simplicité est la sophistication suprême.', 'Attribué à Léonard de Vinci'],
+  ['La patience est amère, mais son fruit est doux.', 'Attribué à Jean-Jacques Rousseau'],
+  ['La meilleure façon de prédire l’avenir, c’est de le créer.', 'Attribué à Peter Drucker'],
+  ['Le génie, c’est 1 % d’inspiration et 99 % de transpiration.', 'Attribué à Thomas Edison'],
+  ['Le doute est le commencement de la sagesse.', 'Attribué à Aristote'],
+  ['Les racines de l’éducation sont amères, mais ses fruits sont doux.', 'Attribué à Aristote'],
+  ['Tout ce qui vaut la peine d’être fait vaut la peine d’être bien fait.', 'Proverbe'],
+  ['Qui veut aller loin ménage sa monture.', 'Proverbe'],
+  ['L’expérience est le nom que chacun donne à ses erreurs.', 'Oscar Wilde'],
+  ['Il faut toujours viser la lune, car même en cas d’échec, on atterrit dans les étoiles.', 'Attribué à Oscar Wilde'],
+  ['Choisis un travail que tu aimes, et tu n’auras pas à travailler un seul jour de ta vie.', 'Attribué à Confucius'],
 ];
 const hash = (s) => [...s].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 11);
-export const quoteOfDay = () => QUOTES[hash(dayKey()) % QUOTES.length];
+// Une citation différente chaque jour (on avance d'une case par jour, puis on recommence).
+export function quoteOfDay() {
+  const d = new Date();
+  const day = Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86400000);
+  return QUOTES[(day * 7) % QUOTES.length];
+}
 
 // ---------- Défi du jour : une leçon pas encore faite, la même toute la journée ----------
 export const DAILY_XP = 100;

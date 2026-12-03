@@ -57,7 +57,7 @@ function greeting() {
   return h < 5 ? 'Bonne nuit' : h < 12 ? 'Bonjour' : h < 18 ? 'Bon après-midi' : 'Bonsoir';
 }
 
-function renderHome() {
+function renderDiscover() {
   const min = store.minutesToday();
   const s = lastSubject();
   const next = nextStep(s);
@@ -67,7 +67,6 @@ function renderHome() {
   const fact = facts[Math.floor(Math.random() * facts.length)];
   const lv = daily.level();
   const defi = daily.dailyChallenge();
-  const [quote, author] = daily.quoteOfDay();
   const explore = daily.toExplore();
   const ep = explore && subjectProgress(explore);
   const toNext = daily.XP_PER_LEVEL - lv.inLevel + (lv.nextReward - lv.lv - 1) * daily.XP_PER_LEVEL;
@@ -77,7 +76,6 @@ function renderHome() {
       <p class="hh-date">${longDate(new Date()).replace(/^./, (c) => c.toUpperCase())}</p>
       <h2>${greeting()} <span class="wave">👋</span></h2>
       <p class="hh-lead">Continue ton apprentissage, un pas après l’autre.</p>
-      <blockquote class="quote">« ${quote} »<cite>— ${author}</cite></blockquote>
       <div class="search" role="search">
         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
         <input type="search" id="homeSearch" placeholder="Rechercher une leçon, un moteur, un pays…" autocomplete="off" aria-label="Rechercher">
@@ -163,7 +161,62 @@ function renderHome() {
   wireSearch();
 }
 
-// ---------- Recherche (accueil, Ctrl+K) ----------
+// ---------- Accueil : la citation du jour et ta progression, rien d'autre ----------
+function renderHome() {
+  const [quote, author] = daily.quoteOfDay();
+  const lv = daily.level();
+  view.innerHTML = `
+    <section class="home-min">
+      <p class="hm-date">${longDate(new Date()).replace(/^./, (c) => c.toUpperCase())}</p>
+      <blockquote class="hm-quote"><p>« ${quote} »</p><span class="hm-rule"></span><cite>${author}</cite></blockquote>
+      <a class="hm-progress" href="#/decouvrir" aria-label="Ta progression : niveau ${lv.lv}">
+        <span class="hm-lv"><b>Niveau ${lv.lv}</b><span>${lv.inLevel} / ${daily.XP_PER_LEVEL} XP</span></span>
+        <span class="progress gold"><span style="width:${Math.max(2, Math.round(lv.pct * 100))}%"></span></span>
+      </a>
+    </section>`;
+}
+
+// ---------- Menu ☰ ----------
+function openMenu() {
+  const s = lastSubject();
+  const next = nextStep(s);
+  const defi = daily.dailyChallenge();
+  const due = store.dueReviews().length;
+  const item = (href, icon, label, sub = '') => `<a href="${href}"><span class="mi-i">${icon}</span><span class="mi-t"><b>${label}</b>${sub ? `<small>${sub}</small>` : ''}</span></a>`;
+  const d = $('#drawer');
+  d.innerHTML = `
+    <div class="drawer-backdrop" data-close></div>
+    <nav class="drawer-panel" aria-label="Menu">
+      <div class="drawer-head"><span class="brand-g">G</span><span class="brand-name">GENOVA</span><button class="icon-btn" data-close aria-label="Fermer le menu">✕</button></div>
+      ${next ? item(next.href, '▶', 'Continuer', `${s.emoji} ${next.label}`) : ''}
+      ${defi ? item(defi.href, '🎯', 'Défi du jour', defi.claimed ? '✓ Réussi aujourd’hui' : `${defi.lesson.title} · +${daily.DAILY_XP} XP`) : ''}
+      ${item('#/decouvrir', '🧭', 'Découvrir', 'Objectif, défi, agenda, parcours…')}
+      ${item('#/decouvrir/recherche', '🔍', 'Rechercher', 'Une leçon, un moteur, un pays')}
+      <hr>
+      ${item('#/parcours', '📚', 'Parcours')}
+      ${item('#/revisions', '🔁', 'Révisions', due ? `${due} à faire` : '')}
+      ${item('#/agenda', '📅', 'Agenda')}
+      ${item('#/atelier', '🛠️', 'L’atelier mécanique')}
+      ${item('#/profil', '👤', 'Profil et réglages')}
+      <hr>
+      ${item('#/', '🏠', 'Accueil')}
+    </nav>`;
+  d.hidden = false;
+  requestAnimationFrame(() => d.classList.add('open'));
+  d.querySelectorAll('[data-close]').forEach((b) => b.addEventListener('click', closeMenu));
+  d.querySelector('a')?.focus({ preventScroll: true });
+}
+function closeMenu() {
+  const d = $('#drawer');
+  if (d.hidden) return;
+  d.classList.remove('open');
+  setTimeout(() => { d.hidden = true; d.innerHTML = ''; }, 220);
+}
+$('#menuBtn').addEventListener('click', openMenu);
+window.addEventListener('hashchange', closeMenu);
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeMenu(); });
+
+// ---------- Recherche (page Découvrir, Ctrl+K) ----------
 let focusSearch = false;
 function wireSearch() {
   const input = $('#homeSearch');
@@ -200,8 +253,8 @@ document.addEventListener('click', (e) => {
 document.addEventListener('keydown', (e) => {
   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
     e.preventDefault();
-    if (currentRoute === '') $('#homeSearch')?.focus();
-    else { focusSearch = true; location.hash = '#/'; }
+    if (currentRoute === 'decouvrir') $('#homeSearch')?.focus();
+    else { focusSearch = true; location.hash = '#/decouvrir'; }
   }
 });
 
@@ -471,6 +524,7 @@ function route() {
 
   switch (r) {
     case '': renderHome(); break;
+    case 'decouvrir': title = 'Découvrir'; tab = 'home'; if (a === 'recherche') focusSearch = true; renderDiscover(); break;
     case 'parcours': title = 'Parcours'; renderParcours(view); break;
     case 'sujet': theme = subjTheme(a); title = getSubject(a)?.title || ''; back = '#/parcours'; tab = 'parcours'; renderSubject(view, a); break;
     case 'module': theme = subjTheme(a); title = getSubject(a)?.title || ''; back = `#/sujet/${a}`; tab = 'parcours'; renderModule(view, a, b); break;
@@ -493,6 +547,7 @@ function route() {
   document.documentElement.dataset.theme = theme;
   document.body.classList.toggle('focus', isLearning(r));
   document.body.classList.toggle('is-home', r === '');
+  document.body.classList.toggle('is-wide', r === 'decouvrir');
   $('#topTitle').textContent = title;
   const bb = $('#backBtn');
   bb.hidden = !back;
