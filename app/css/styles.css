@@ -781,3 +781,40 @@ blockquote cite { display: block; font-style: normal; font-size: .78rem; color: 
 .check-row:last-child { border-bottom: 0; }
 .check-row input { margin-top: 3px; }
 .check-row small { display: block; color: var(--muted); }
+
+/* Journaux serveur (exercices) */
+.msg-log .msg-head { font-family: ui-monospace, Consolas, monospace; }
+.msg-log .msg-body { background: #070b10; color: #b8f5d8; font-family: ui-monospace, "Cascadia Code", Consolas, monospace; font-size: .74rem; line-height: 1.55; white-space: normal; }
+.msg-log .spot-seg { display: block; padding: 3px 4px; border-bottom: 1px dashed rgba(255,255,255,.06); word-break: break-all; }
+
+/* Thème SOC (cyber défense) : bleu nuit, rouge alerte, cyan */
+[data-theme="soc"] {
+  --bg: #060a13; --surface: #0e1524; --surface2: #151f33; --line: #233150;
+  --text: #e6edf8; --muted: #93a3bf; --accent: #ff3b5c; --accent2: #38e8ff;
+  --on-accent: #ffffff; --glow: rgba(255, 59, 92, .3);
+}
+[data-theme="soc"] .hero h2, [data-theme="soc"] .player-title { font-family: ui-monospace, "Cascadia Code", Consolas, monospace; }
+
+/* Simulation d'attaque */
+.sim { display: flex; flex-direction: column; gap: 12px; }
+.sim-top { display: flex; align-items: center; gap: 10px; }
+.sim-clock { font-family: ui-monospace, Consolas, monospace; background: var(--surface2); border: 1px solid var(--line); border-radius: 10px; padding: 6px 10px; font-weight: 700; }
+.sim-score { margin-left: auto; font-weight: 800; color: var(--accent2); }
+.sim-stage { font-size: .75rem; color: var(--muted); text-transform: uppercase; letter-spacing: .08em; }
+.sim-card { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 14px; }
+.sim-alert { border-left: 5px solid var(--accent); background: color-mix(in srgb, var(--accent) 12%, var(--surface)); animation: pulseAlert 1.6s ease-in-out 2; }
+@keyframes pulseAlert { 50% { box-shadow: 0 0 0 6px color-mix(in srgb, var(--accent) 25%, transparent); } }
+.sim-log { font-family: ui-monospace, Consolas, monospace; font-size: .72rem; background: #070b10; color: #b8f5d8; border-radius: 12px; padding: 10px; line-height: 1.6; max-height: 260px; overflow: auto; }
+.sim-log div { white-space: pre-wrap; word-break: break-all; }
+.sim-log .bad { color: #ff8b9e; }
+.sim-choices { display: flex; flex-direction: column; gap: 8px; }
+.sim-choices .chip-btn.on { border-color: var(--accent2); background: color-mix(in srgb, var(--accent2) 15%, var(--surface2)); }
+.sim-explain { font-size: .88rem; }
+.sim-explain li { margin: 4px 0; }
+.sim-grade { text-align: center; }
+.sim-grade .big { font-size: 3rem; }
+.kpi-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.kpi { background: var(--surface2); border-radius: 12px; padding: 8px; text-align: center; }
+.kpi b { display: block; font-size: 1.2rem; }
+.kpi small { color: var(--muted); font-size: .7rem; }
+.kpi.red b { color: var(--accent); }

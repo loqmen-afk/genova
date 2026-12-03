@@ -207,11 +207,11 @@ function cardHTML(c) {
       const total = c.parts.filter((p) => p[1]).length;
       const head = c.kind === 'email'
         ? `<div class="msg-head">${c.from ? `<b>De :</b> ${c.from}<br>` : ''}<b>Objet :</b> ${c.subject || ''}</div>`
-        : `<div class="msg-head ${c.kind}"><b>${c.from}</b>${c.kind === 'sms' ? '<small> · SMS</small>' : c.kind === 'whatsapp' ? '<small> · WhatsApp</small>' : ''}</div>`;
+        : `<div class="msg-head ${c.kind}"><b>${c.from}</b>${c.kind === 'sms' ? '<small> · SMS</small>' : c.kind === 'whatsapp' ? '<small> · WhatsApp</small>' : c.kind === 'log' ? '<small> · journal du serveur</small>' : ''}</div>`;
       return `<div class="exo" data-spot>
-        <div class="check-tag">🕵️ Démasque l’arnaque</div>
+        <div class="check-tag">${c.kind === 'log' ? '🔎 Trouve l’attaque' : '🕵️ Démasque l’arnaque'}</div>
         <h3>${c.h || `Touche les ${total} indices suspects`}</h3>
-        <p class="small muted">Exercice : message frauduleux fictif, à but pédagogique.</p>
+        <p class="small muted">${c.kind === 'log' ? 'Exercice : journal fictif (adresses IP de documentation).' : 'Exercice : message frauduleux fictif, à but pédagogique.'}</p>
         <div class="msg msg-${c.kind}">${head}<div class="msg-body">${c.parts.map((p, n) => `<span class="spot-seg" data-i="${n}">${p[0]}</span>`).join('')}</div></div>
         <p class="spot-count small"><b data-found>0</b> / ${total} indices trouvés</p>
         <ol class="spot-list small"></ol>

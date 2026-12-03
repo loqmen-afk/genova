@@ -10,7 +10,8 @@ import reseau from '../app/content/reseau.js';
 import cyberRaw from '../app/content/cyber.js';
 import { enrich } from '../app/content/cyber-plus.js';
 const cyber = enrich(cyberRaw);
-for (const s of [belgique, auto, moto, geo, eco, adab, info, reseau, cyber]) {
+import cyberdef from '../app/content/cyberdef.js';
+for (const s of [belgique, auto, moto, geo, eco, adab, info, reseau, cyber, cyberdef]) {
 const ids = new Set(); let errors = 0, q = 0, l = 0;
 const err = (m) => { errors++; console.log('ERREUR', m); };
 for (const m of s.modules) {

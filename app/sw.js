@@ -1,6 +1,6 @@
 // Service worker : met l'application en cache pour qu'elle fonctionne hors connexion,
 // et affiche les notifications de l'agenda.
-const VERSION = 'v10';
+const VERSION = 'v11';
 const CACHE = `app-${VERSION}`;
 const SHELL = [
   './',
@@ -34,6 +34,9 @@ const SHELL = [
   'content/cyber-plus.js',
   'content/svg-cyber.js',
   'js/tool-cyber.js',
+  'js/sim-defense.js',
+  'content/cyberdef.js',
+  'content/svg-def.js',
   'icons/icon-192.png',
   'icons/icon-512.png',
   'icons/apple-touch-icon.png',
