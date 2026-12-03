@@ -168,7 +168,7 @@ function renderHome() {
   view.innerHTML = `
     <section class="home-min">
       <p class="hm-date">${longDate(new Date()).replace(/^./, (c) => c.toUpperCase())}</p>
-      <blockquote class="hm-quote"><p>« ${quote} »</p><span class="hm-rule"></span><cite>${author}</cite></blockquote>
+      <blockquote class="hm-quote"><p>« ${quote} »</p><span class="hm-rule"></span><cite>— ${author}</cite></blockquote>
       <a class="hm-progress" href="#/decouvrir" aria-label="Ta progression : niveau ${lv.lv}">
         <span class="hm-lv"><b>Niveau ${lv.lv}</b><span>${lv.inLevel} / ${daily.XP_PER_LEVEL} XP</span></span>
         <span class="progress gold"><span style="width:${Math.max(2, Math.round(lv.pct * 100))}%"></span></span>
