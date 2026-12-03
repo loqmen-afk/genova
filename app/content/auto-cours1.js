@@ -36,6 +36,22 @@ export const MODULES_1 = [
           vid([['Le moteur à 4 temps expliqué en animation 3D', 'moteur 4 temps animation 3D explication français'], ['Les pièces d’un moteur (piston, bielle, vilebrequin)', 'pièces moteur piston bielle vilebrequin explication']]),
         ],
       },
+      {
+        id: 'v1l4', title: '🛠️ Atelier 1 : prépare les pistons et monte le bas moteur',
+        cards: [
+          { t: 'text', h: 'À toi de jouer, mécanicien', b: '<p>Tu connais les pièces : maintenant, tu les montes. D’abord un <b>piston complet</b>, composant par composant, puis le <b>bas moteur</b> entier : coussinets, vilebrequin, chapeaux serrés dans l’ordre, et les 4 pistons.</p>' },
+          { t: 'kit', kit: 'piston' },
+          { t: 'atelier', stage: 'bas' },
+        ],
+      },
+      {
+        id: 'v1l5', title: '🛠️ Atelier 2 : les soupapes et la culasse',
+        cards: [
+          { t: 'kit', kit: 'soupape' },
+          { t: 'atelier', stage: 'haut' },
+          { t: 'key', b: '<p>Les trois réflexes du monteur : <b>huiler</b> ce qui frotte, <b>serrer du centre vers l’extérieur</b> en plusieurs passages, et <b>remplacer</b> joints et vis à usage unique.</p>' },
+        ],
+      },
     ],
     quiz: [
       { id: 'v1q1', q: 'Lequel est un organe fixe du moteur ?', a: 'La culasse', w: ['Le piston', 'La bielle', 'Le vilebrequin'] },
@@ -117,6 +133,12 @@ export const MODULES_1 = [
           vid([['Remplacement d’une courroie de distribution (atelier)', 'remplacement kit distribution courroie tutoriel garage'], ['Chaîne de distribution qui claque : diagnostic', 'chaîne de distribution bruit démarrage à froid diagnostic']]),
         ],
       },
+      {
+        id: 'v3l4', title: '🛠️ Atelier 3 : caler la distribution',
+        cards: [
+          { t: 'atelier', stage: 'distri' },
+        ],
+      },
     ],
     quiz: [
       { id: 'v3q1', q: 'Que relie la distribution ?', a: 'Le vilebrequin aux arbres à cames', w: ['La boîte aux roues', 'Le volant au moteur', 'Le réservoir aux injecteurs'] },
@@ -195,6 +217,13 @@ export const MODULES_1 = [
           vid([['Bobine et bougie : diagnostiquer un raté d’allumage', 'raté allumage bobine bougie diagnostic voiture'], ['Les capteurs moteur expliqués', 'capteurs moteur débitmètre sonde lambda explication']]),
         ],
       },
+      {
+        id: 'v5l4', title: '🛠️ Atelier 4 : la bougie, puis le premier démarrage',
+        cards: [
+          { t: 'kit', kit: 'bougie' },
+          { t: 'atelier', stage: 'final' },
+        ],
+      },
     ],
     quiz: [
       { id: 'v5q1', q: 'Que fait la bobine d’allumage ?', a: 'Elle transforme le 12 V en très haute tension pour la bougie', w: ['Elle stocke l’essence', 'Elle refroidit le moteur', 'Elle filtre l’air'] },
@@ -232,6 +261,12 @@ export const MODULES_1 = [
           { t: 'text', h: 'Diagnostiquer un turbo', b: '<ul><li><b>Sifflement</b> fort ou bruit de sirène : paliers usés ou fuite.</li><li><b>Fumée bleue</b> : huile qui passe par le turbo.</li><li><b>Perte de puissance, mode dégradé</b> : souvent une durite d’intercooler fendue, une électrovanne ou des ailettes de géométrie variable grippées (pas forcément le turbo lui-même).</li><li>Huile dans les durites d’admission : un peu est normal, beaucoup ne l’est pas.</li></ul>' },
           { t: 'key', b: '<p>Pour faire durer un turbo : ne pas pousser le moteur à froid, rouler calmement les dernières minutes après un effort, et respecter les <b>vidanges</b>.</p>' },
           vid([['Turbo : fonctionnement en animation', 'turbocompresseur fonctionnement animation explication'], ['Diagnostic turbo : sifflement, fumée, perte de puissance', 'diagnostic turbo sifflement fumée perte de puissance']]),
+        ],
+      },
+      {
+        id: 'v6l4', title: '🧩 Monte un turbo',
+        cards: [
+          { t: 'kit', kit: 'turbo' },
         ],
       },
     ],
@@ -348,6 +383,12 @@ export const MODULES_1 = [
           vid([['Embrayage : fonctionnement en animation', 'embrayage fonctionnement animation explication'], ['Volant bimasse : symptômes d’usure', 'volant moteur bimasse symptômes usure bruit']]),
         ],
       },
+      {
+        id: 'v9l3', title: '🧩 Monte un embrayage',
+        cards: [
+          { t: 'kit', kit: 'embrayage' },
+        ],
+      },
     ],
     quiz: [
       { id: 'v9q1', q: 'Quelle pièce porte les garnitures de friction ?', a: 'Le disque d’embrayage', w: ['La butée', 'La fourchette', 'Le radiateur'] },
@@ -456,6 +497,12 @@ export const MODULES_1 = [
           { t: 'svg', h: 'Le marquage', svg: S.pneu, cap: 'Le marquage est sur le flanc du pneu.' },
           { t: 'text', h: 'Les contrôles', b: '<ul><li><b>Profondeur</b> : minimum légal <b>1,6 mm</b> en Belgique ; on conseille de changer vers 3 mm (été) et 4 mm (hiver).</li><li><b>Date</b> : code <b>DOT</b> à 4 chiffres (« 2324 » = 23e semaine de 2024). Au-delà de 6 à 8 ans, la gomme durcit.</li><li><b>Usure</b> irrégulière : géométrie ou pression.</li><li><b>Pression</b> : valeur sur l’étiquette dans la portière ou la trappe à carburant, à vérifier à froid chaque mois.</li></ul>' },
           vid([['Changer ses plaquettes de frein', 'changer plaquettes de frein tutoriel'], ['Lire les inscriptions d’un pneu', 'lire inscriptions pneu dimensions indice charge vitesse']]),
+        ],
+      },
+      {
+        id: 'v12l4', title: '🧩 Monte un frein à disque',
+        cards: [
+          { t: 'kit', kit: 'frein' },
         ],
       },
     ],

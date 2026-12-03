@@ -6,6 +6,9 @@ import * as store from './store.js';
 import { XP, PASS_PCT } from './config.js';
 import { esc, shuffle, sample, celebrate, plural } from './ui.js';
 import { claimDaily, DAILY_XP } from './daily.js';
+import { mountAssembly } from './assembly.js';
+import { KITS } from '../content/kits.js';
+import { STAGES } from '../content/atelier.js';
 
 // ---------- Calculs de progression ----------
 export function moduleState(s, m) {
@@ -118,7 +121,7 @@ export function renderSubject(view, sid) {
       <div class="progress big"><span style="width:${Math.round(p.pct * 100)}%"></span></div>
       <small class="muted">${p.done} / ${p.total} leçons terminées · ${s.updated}</small>
       ${next ? `<a class="btn primary block" href="${next.href}">▶ Continuer : ${next.label}</a>` : '<p class="done-msg">🎓 Parcours terminé ! Les révisions t’aideront à tout garder en mémoire.</p>'}
-      ${s.tool ? `<a class="btn ghost block" href="${s.tool.href}">${s.tool.label}</a>` : ''}
+      ${[].concat(s.tool || []).map((t) => `<a class="btn ghost block" href="${t.href}">${t.label}</a>`).join('')}
     </section>
     ${s.parts.map((part) => `
       <h3 class="part-title">${part.title}</h3>
@@ -187,6 +190,8 @@ function cardHTML(c) {
         `<a class="video-card" href="https://www.youtube.com/results?search_query=${encodeURIComponent(query)}" target="_blank" rel="noopener"><span class="vc-play">▶</span><span>${label}</span></a>`).join('')}</div>
         <p class="small muted">Liens de recherche YouTube : choisis la vidéo d’une chaîne sérieuse (formateur, garagiste, constructeur).</p>`;
     case 'tool': return `<h3>${c.h}</h3><div class="prose">${c.b}</div><a class="btn primary block" href="${c.href}">${c.label || 'Ouvrir l’outil'}</a>`;
+    case 'kit': return '<div data-asm></div>';
+    case 'atelier': return '<div data-asm></div>';
     case 'order': return `<div class="exo" data-order>
         <div class="check-tag">🧩 Remets dans l’ordre</div>
         <h3>${c.q}</h3>
@@ -363,7 +368,7 @@ export function renderLesson(view, sid, lid) {
 
   const draw = () => {
     const c = cards[i];
-    const needsAnswer = ['check', 'order', 'match', 'spot'].includes(c.t);
+    const needsAnswer = ['check', 'order', 'match', 'spot', 'kit', 'atelier'].includes(c.t);
     view.innerHTML = `
       <div class="player">
         <div class="player-top">
@@ -385,6 +390,8 @@ export function renderLesson(view, sid, lid) {
     if (c.t === 'order') wireOrder(view.querySelector('[data-order]'), c, unlock);
     if (c.t === 'match') wireMatch(view.querySelector('[data-match]'), c, unlock);
     if (c.t === 'spot') wireSpot(view.querySelector('[data-spot]'), c, unlock);
+    if (c.t === 'kit') mountAssembly(view.querySelector('[data-asm]'), KITS[c.kit], 'kit', unlock);
+    if (c.t === 'atelier') mountAssembly(view.querySelector('[data-asm]'), STAGES[c.stage], 'stage', unlock);
     next.addEventListener('click', () => { if (i < cards.length - 1) { i++; draw(); window.scrollTo(0, 0); } else finish(); });
     view.querySelector('[data-prev]')?.addEventListener('click', () => { i--; draw(); });
   };

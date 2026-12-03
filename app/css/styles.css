@@ -828,11 +828,17 @@ blockquote cite { display: block; font-style: normal; font-size: .78rem; color: 
 [data-theme="home"] #scene {
   display: block; position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden;
 }
-#scene svg { width: 100%; height: 100%; display: block; }
+#scene {
+  background: #0b0807 url(../img/fond-accueil.jpg) center 60% / cover no-repeat;
+  background-image: image-set(url(../img/fond-accueil.webp) type("image/webp"), url(../img/fond-accueil.jpg) type("image/jpeg"));
+}
+@media (max-width: 700px) { #scene { background-position: 62% center; } }
 /* Hors de l'accueil, le décor reste là mais très assombri : on se concentre sur le contenu */
 [data-theme="home"] #scene::after {
   content: ""; position: absolute; inset: 0;
-  background: linear-gradient(180deg, rgba(8, 6, 5, .25) 0%, rgba(8, 6, 5, .05) 35%, rgba(8, 6, 5, .55) 100%);
+  background:
+    linear-gradient(90deg, rgba(8, 6, 5, .62) 0%, rgba(8, 6, 5, .25) 45%, rgba(8, 6, 5, 0) 70%),
+    linear-gradient(180deg, rgba(8, 6, 5, .35) 0%, rgba(8, 6, 5, .05) 30%, rgba(8, 6, 5, .6) 100%);
   transition: background .4s ease;
 }
 [data-theme="home"] body:not(.is-home) #scene::after { background: rgba(8, 6, 5, .78); }
@@ -964,3 +970,87 @@ body.is-home .view { max-width: 1120px; }
 @media (min-width: 700px) { body.is-home .subject-mini { grid-template-columns: repeat(3, 1fr); } }
 .callout.fact.glass { border-left: 3px solid var(--accent2); }
 .wave { display: inline-block; }
+
+
+/* ============================================================
+   Atelier : « Monte-le » et « Monte ton moteur »
+   ============================================================ */
+.asm-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+.asm-badge { font-size: .78rem; font-weight: 800; letter-spacing: .04em; color: var(--accent); background: color-mix(in srgb, var(--accent) 14%, transparent); padding: 3px 10px; border-radius: 99px; }
+.asm-count { font-size: .8rem; color: var(--muted); font-weight: 700; }
+.asm-title { margin: 4px 0 6px; }
+.asm-do { margin: 0 0 10px; }
+.asm-pass { display: inline-block; margin-left: 4px; padding: 1px 8px; border-radius: 8px; background: var(--accent); color: var(--on-accent); font-weight: 800; font-size: .82rem; }
+.asm-fig svg { max-height: 46vh; }
+.asm .lay { opacity: 0; visibility: hidden; transition: opacity .25s; }
+.asm .lay.on { opacity: 1; visibility: visible; }
+.asm .lay.on.drop { animation: asmDrop .55s cubic-bezier(.2, .9, .3, 1.2); }
+@keyframes asmDrop { from { opacity: 0; transform: translateY(-26px); } to { opacity: 1; transform: none; } }
+.asm.ghost .lay:not(.on) { visibility: visible; opacity: .1; filter: grayscale(1); }
+.asm svg.hl .lay.on:not(.sel) { opacity: .14; }
+.asm svg.hl .lay.sel { filter: drop-shadow(0 0 6px var(--accent)); }
+
+.asm-tray { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 8px; }
+.asm-piece {
+  display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px 6px;
+  border-radius: 12px; border: 2px solid var(--line); background: var(--surface2); color: var(--text);
+  cursor: pointer; font: 600 .78rem/1.2 system-ui, sans-serif; text-align: center; transition: transform .1s, border-color .15s, opacity .2s;
+}
+.asm-piece svg { width: 100%; height: 52px; }
+.asm-piece:hover:not(:disabled) { border-color: var(--accent); transform: translateY(-2px); }
+.asm-piece:disabled { opacity: .25; cursor: default; }
+.asm-piece.wrong { border-color: var(--ko); animation: shake .3s; }
+.asm-piece.hint { border-color: var(--accent); animation: pulseHint 1s ease-in-out infinite; }
+@keyframes pulseHint { 50% { box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 35%, transparent); } }
+
+.asm-cards { display: flex; flex-direction: column; gap: 8px; }
+.asm-card {
+  display: flex; gap: 12px; align-items: flex-start; text-align: left; padding: 10px 12px; border-radius: 14px;
+  border: 1px solid var(--line); background: var(--surface2); color: var(--text); cursor: pointer; font: inherit;
+}
+.asm-card svg { width: 64px; height: 64px; flex-shrink: 0; }
+.asm-card.sel { border-color: var(--accent); box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 30%, transparent); }
+.asm-card-t { display: flex; flex-direction: column; gap: 2px; }
+.asm-card-t em { font-style: normal; color: var(--accent); font-weight: 700; font-size: .9rem; }
+.asm-card-t small { color: var(--muted); font-size: .84rem; line-height: 1.45; }
+
+.asm-rot { display: flex; gap: 8px; }
+.asm-rot .btn { flex: 1; }
+.asm-outro { padding: 12px 14px; border-radius: 14px; background: var(--surface2); border: 1px solid var(--line); border-left: 4px solid var(--accent); }
+.asm-score { margin: 8px 0 0; font-weight: 700; color: var(--accent); }
+
+/* Vis, gouttes d'huile, rotation, moteur qui tourne */
+.asm .bolt, .asm .spot { cursor: pointer; }
+.bolt-hit, .spot-hit { fill: transparent; }
+.bolt-head { fill: #c3cad3; stroke: #1a1e24; stroke-width: 1.5; transition: fill .2s; }
+.bolt-mark { stroke: #1a1e24; stroke-width: 2.2; stroke-linecap: round; transform-box: fill-box; transform-origin: center; transition: transform .45s ease; }
+.bolt-n { font: 800 10px system-ui, sans-serif; fill: var(--accent); }
+.bolt.done .bolt-head { fill: #e0b050; }
+.bolt.miss .bolt-head { fill: #f87171; }
+.bolt.hint .bolt-head { animation: boltHint 1s ease-in-out infinite; }
+@keyframes boltHint { 50% { fill: #ffe08a; stroke: #ffe08a; stroke-width: 4; } }
+.spot-ring { fill: rgba(232, 185, 49, .25); stroke: #e8b931; stroke-width: 2; animation: spotPulse 1.2s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+.spot-dot { fill: #e8b931; }
+.spot.done .spot-ring { animation: none; fill: #e8b931; opacity: .5; }
+@keyframes spotPulse { 50% { transform: scale(1.35); opacity: .6; } }
+.asm [data-rot] { transition: transform .35s ease; }
+.asm .fire { opacity: 0; }
+.asm svg.running .pA { animation: pistA .8s ease-in-out infinite; }
+.asm svg.running .pB { animation: pistB .8s ease-in-out infinite; }
+@keyframes pistA { 50% { transform: translateY(36px); } }
+@keyframes pistB { 50% { transform: translateY(-36px); } }
+.asm svg.running .fire { animation: fire 1.6s linear infinite; }
+.asm svg.running .f3 { animation-delay: .4s; }
+.asm svg.running .f4 { animation-delay: .8s; }
+.asm svg.running .f2 { animation-delay: 1.2s; }
+@keyframes fire { 0% { opacity: .95; } 14% { opacity: 0; } 100% { opacity: 0; } }
+.asm .spark { animation: sparkle 1.1s steps(1) infinite; }
+@keyframes sparkle { 0%, 60% { opacity: 0; } 61%, 78% { opacity: 1; } 79% { opacity: 0; } }
+
+/* Page de l'atelier */
+.atelier-list { display: flex; flex-direction: column; gap: 8px; }
+.glass-row { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 14px; background: var(--surface); border: 1px solid var(--line); color: var(--text); }
+.glass-row > span:nth-child(2) { flex: 1; display: flex; flex-direction: column; }
+.glass-row small { color: var(--muted); }
+.ar-n { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 10px; background: var(--surface2); font-weight: 800; color: var(--accent); }
+.atelier-after { margin-top: 10px; }

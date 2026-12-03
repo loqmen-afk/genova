@@ -15,10 +15,9 @@ import { renderToolMoteurs } from './tool-moteurs.js';
 import { renderToolCyber } from './tool-cyber.js';
 import { renderSimulation } from './sim-defense.js';
 import * as daily from './daily.js';
-import { SCENE } from './scene.js';
+import { renderAtelier } from './assembly.js';
 
 const view = $('#view');
-$('#scene').innerHTML = SCENE;
 
 // ---------- Temps passé à apprendre ----------
 let learnStart = null;
@@ -481,6 +480,7 @@ function route() {
     case 'revision': tab = 'revisions'; renderReviewSession(view, a); break;
     case 'agenda': theme = 'agenda'; title = 'Agenda'; renderAgenda(view, a, b && /^\d{4}-\d{2}-\d{2}$/.test(b) ? b : dayKey()); break;
     case 'profil': title = 'Profil'; renderProfile(); break;
+    case 'atelier': theme = 'auto'; title = 'L’atelier'; back = a ? '#/atelier' : '#/sujet/auto'; tab = 'parcours'; renderAtelier(view, a, b); break;
     case 'simulation': theme = 'soc'; title = 'Simulation d’attaque'; back = '#/sujet/cyberdef'; tab = 'parcours'; renderSimulation(view); break;
     case 'outil':
       tab = 'parcours';
