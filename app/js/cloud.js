@@ -182,6 +182,9 @@ export function merge(local, remote) {
   out.agendaAt = Math.max(local.agendaAt || 0, remote.agendaAt || 0);
 
   out.notified = { ...(remote.notified || {}), ...(local.notified || {}) };
+  // Défi du jour : s'il a été réussi sur un appareil, il l'est partout (pas de double bonus).
+  const claimed = [local.dailyClaimed, remote.dailyClaimed].filter(Boolean).sort().pop();
+  if (claimed) out.dailyClaimed = claimed;
   out.updatedAt = Math.max(local.updatedAt || 0, remote.updatedAt || 0);
   return out;
 }

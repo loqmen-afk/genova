@@ -14,8 +14,11 @@ import * as cloud from './cloud.js';
 import { renderToolMoteurs } from './tool-moteurs.js';
 import { renderToolCyber } from './tool-cyber.js';
 import { renderSimulation } from './sim-defense.js';
+import * as daily from './daily.js';
+import { SCENE } from './scene.js';
 
 const view = $('#view');
+$('#scene').innerHTML = SCENE;
 
 // ---------- Temps passé à apprendre ----------
 let learnStart = null;
@@ -35,8 +38,8 @@ document.addEventListener('visibilitychange', () => {
 function renderTopStats() {
   const due = store.dueReviews().length;
   $('#topStats').innerHTML = `
-    <span class="chip" title="Jours d’affilée">🔥 ${store.streak()}</span>
-    <span class="chip" title="Points d’expérience">⭐ ${store.get().xp}</span>`;
+    <span class="chip" title="Jours d’affilée">🔥 ${store.streak()}<em class="chip-more"> ${store.streak() > 1 ? 'jours' : 'jour'} de suite</em></span>
+    <span class="chip" title="Points d’expérience">⭐ ${store.get().xp}<em class="chip-more"> XP</em></span>`;
   const rev = $('[data-tab="revisions"]');
   rev.dataset.badge = due ? String(due) : '';
 }
@@ -63,51 +66,145 @@ function renderHome() {
   const today = occurrencesOn(dayKey()).filter((o) => !o.done);
   const facts = allFacts();
   const fact = facts[Math.floor(Math.random() * facts.length)];
-  const streak = store.streak();
+  const lv = daily.level();
+  const defi = daily.dailyChallenge();
+  const [quote, author] = daily.quoteOfDay();
+  const explore = daily.toExplore();
+  const ep = explore && subjectProgress(explore);
+  const toNext = daily.XP_PER_LEVEL - lv.inLevel + (lv.nextReward - lv.lv - 1) * daily.XP_PER_LEVEL;
 
   view.innerHTML = `
-    <section class="greet">
-      <h2>${greeting()} 👋</h2>
-      <p class="muted">${longDate(new Date()).replace(/^./, (c) => c.toUpperCase())}</p>
-    </section>
-
-    <section class="today-card">
-      ${ring(min / DAILY_GOAL_MIN, Math.floor(min), 'min')}
-      <div>
-        <b>${min >= DAILY_GOAL_MIN ? 'Objectif du jour atteint 🎯' : `Objectif du jour : ${DAILY_GOAL_MIN} min`}</b>
-        <p class="muted small">${min >= DAILY_GOAL_MIN ? 'Tu peux continuer autant que tu veux.' : 'Un repère, pas une limite : apprends à ton rythme.'}</p>
-        <p class="small">🔥 ${streak ? `${plural(streak, 'jour', 'jours')} de suite` : 'Commence une série aujourd’hui !'}</p>
+    <section class="home-hero">
+      <p class="hh-date">${longDate(new Date()).replace(/^./, (c) => c.toUpperCase())}</p>
+      <h2>${greeting()} <span class="wave">👋</span></h2>
+      <p class="hh-lead">Continue ton apprentissage, un pas après l’autre.</p>
+      <blockquote class="quote">« ${quote} »<cite>— ${author}</cite></blockquote>
+      <div class="search" role="search">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+        <input type="search" id="homeSearch" placeholder="Rechercher une leçon, un moteur, un pays…" autocomplete="off" aria-label="Rechercher">
+        <kbd>Ctrl K</kbd>
+        <div class="search-res" id="searchRes" hidden></div>
       </div>
     </section>
 
-    ${next ? `<a class="continue-card" data-theme="${s.theme}" href="${next.href}">
-      <span class="cc-emoji">${s.emoji}</span>
-      <span class="cc-text"><small>Continuer · ${s.title}</small><b>${next.label}</b><em>${next.sub}</em></span>
-      <span class="cc-play">▶</span>
-    </a>` : ''}
+    <div class="home-grid">
+      <div class="home-main">
+        ${next ? `<a class="continue-card glass o1" href="${next.href}">
+          <span class="cc-emoji">${s.emoji}</span>
+          <span class="cc-text"><small>Continuer · ${s.title}</small><b>${next.label}</b><em>${next.sub}</em></span>
+          <span class="cc-play">▶</span>
+        </a>` : ''}
 
-    ${due ? `<a class="quiz-card" href="#/revision/due"><span class="qc-emoji">🔁</span><span><b>${plural(due, 'question', 'questions')} à réviser</b><small>Quelques minutes pour ne rien oublier</small></span><span class="chev">›</span></a>` : ''}
+        <section class="today-card glass o3">
+          ${ring(min / DAILY_GOAL_MIN, Math.floor(min), 'min')}
+          <div>
+            <b>${min >= DAILY_GOAL_MIN ? 'Objectif du jour atteint 🎯' : `Objectif du jour : ${DAILY_GOAL_MIN} min`}</b>
+            <p class="muted small">${min >= DAILY_GOAL_MIN ? 'Tu peux continuer autant que tu veux.' : 'Un repère, pas une limite : apprends à ton rythme.'}</p>
+          </div>
+        </section>
 
-    <div class="section-head"><h3>Aujourd’hui dans ton agenda</h3><a href="#/agenda/jour/${dayKey()}">Tout voir</a></div>
-    ${today.length ? `<div class="mini-ev">${today.slice(0, 4).map(({ ev }) => `
-      <a href="#/agenda/jour/${dayKey()}" style="--cat:${(CATEGORIES[ev.category] || CATEGORIES.other).color}">
-        <span class="t">${ev.time || 'Journée'}</span><span>${esc(ev.title)}</span>
-      </a>`).join('')}</div>`
-      : `<a class="empty-card" href="#/agenda/jour/${dayKey()}">Rien de prévu. <b>Planifier ma journée →</b></a>`}
+        ${due ? `<a class="quiz-card glass o4" href="#/revision/due"><span class="qc-emoji">🔁</span><span><b>${plural(due, 'question', 'questions')} à réviser</b><small>Quelques minutes pour ne rien oublier</small></span><span class="chev">›</span></a>` : ''}
 
-    ${fact ? `<div class="section-head"><h3>Le savais-tu ?</h3></div>
-    <a class="callout fact as-link" href="#/lecon/${fact.sid}/${fact.lid}"><div class="prose">${fact.text}</div><small class="muted">Extrait de « ${fact.module} »</small></a>` : ''}
+        ${explore ? `<a class="explore-card glass o6" href="#/sujet/${explore.id}">
+          <span class="ex-emoji">${explore.emoji}</span>
+          <span class="ex-text"><small>À explorer</small><b>${explore.title}</b><em>${explore.tagline || ''}</em></span>
+          <span class="ex-go">${ep.done ? `${Math.round(ep.pct * 100)} %` : 'Découvrir'} ›</span>
+        </a>` : ''}
 
-    <div class="section-head"><h3>Tes parcours</h3><a href="#/parcours">Tout voir</a></div>
-    <div class="subject-mini">
-      ${SUBJECTS.map((x) => {
-        const p = x.available ? subjectProgress(x) : null;
-        return `<a href="${x.available ? `#/sujet/${x.id}` : '#/parcours'}" data-theme="${x.theme}" class="${x.available ? '' : 'locked'}">
-          <span>${x.emoji}</span><b>${x.title}</b><small>${p ? `${Math.round(p.pct * 100)} %` : 'Bientôt'}</small>
-        </a>`;
-      }).join('')}
+        <div class="o7">
+          <div class="section-head"><h3>Aujourd’hui dans ton agenda</h3><a href="#/agenda/jour/${dayKey()}">Tout voir</a></div>
+          ${today.length ? `<div class="mini-ev">${today.slice(0, 4).map(({ ev }) => `
+            <a class="glass" href="#/agenda/jour/${dayKey()}" style="--cat:${(CATEGORIES[ev.category] || CATEGORIES.other).color}">
+              <span class="t">${ev.time || 'Journée'}</span><span>${esc(ev.title)}</span>
+            </a>`).join('')}</div>`
+            : `<a class="empty-card glass" href="#/agenda/jour/${dayKey()}">Rien de prévu. <b>Planifier ma journée →</b></a>`}
+        </div>
+
+        <div class="o8">
+          <div class="section-head"><h3>Tes parcours</h3><a href="#/parcours">Tout voir</a></div>
+          <div class="subject-mini">
+            ${SUBJECTS.filter((x) => x.available).map((x) => {
+              const p = subjectProgress(x);
+              return `<a class="glass" href="#/sujet/${x.id}">
+                <span>${x.emoji}</span><b>${x.title}</b>
+                <i class="mini-bar"><i style="width:${Math.round(p.pct * 100)}%"></i></i>
+                <small>${Math.round(p.pct * 100)} %</small>
+              </a>`;
+            }).join('')}
+          </div>
+        </div>
+      </div>
+
+      <aside class="home-side">
+        <section class="level-card glass o2">
+          <div class="lv-head"><span class="lv-badge">${lv.lv}</span><div><small>Ton niveau</small><b>Niveau ${lv.lv}</b></div><span class="lv-streak" title="Jours d’affilée">🔥 ${store.streak()}</span></div>
+          <div class="progress gold"><span style="width:${Math.round(lv.pct * 100)}%"></span></div>
+          <p class="small muted">${lv.inLevel} / ${daily.XP_PER_LEVEL} XP · ${store.get().xp} XP au total</p>
+        </section>
+
+        ${defi ? `<a class="defi-card glass o5 ${defi.claimed ? 'done' : ''}" href="${defi.href}">
+          <div class="defi-top"><small>🎯 Défi du jour</small><span class="defi-xp">${defi.claimed ? '✓ Réussi' : `+${daily.DAILY_XP} XP`}</span></div>
+          <b>${defi.lesson.title}</b>
+          <em>${defi.s.emoji} ${defi.s.title} · ${defi.module.title}</em>
+          <span class="defi-go">${defi.claimed ? 'Bravo, reviens demain !' : 'Relever le défi →'}</span>
+        </a>` : ''}
+
+        <section class="reward-card glass o9">
+          <small>Prochaine récompense</small>
+          <b>${daily.rewardName(lv.nextReward)}</b>
+          <p class="small muted">Au niveau ${lv.nextReward} · encore ${toNext} XP</p>
+        </section>
+
+        ${fact ? `<a class="callout fact as-link glass o10" href="#/lecon/${fact.sid}/${fact.lid}">
+          <div class="callout-head">💡 Le savais-tu ?</div>
+          <div class="prose">${fact.text}</div><small class="muted">Extrait de « ${fact.module} »</small></a>` : ''}
+      </aside>
     </div>`;
+
+  wireSearch();
 }
+
+// ---------- Recherche (accueil, Ctrl+K) ----------
+let focusSearch = false;
+function wireSearch() {
+  const input = $('#homeSearch');
+  const box = $('#searchRes');
+  if (!input) return;
+  let sel = -1;
+  const draw = () => {
+    const res = daily.search(input.value);
+    sel = -1;
+    box.hidden = !input.value.trim();
+    box.innerHTML = res.length
+      ? res.map((r) => `<a href="${r.href}"><span class="sr-emoji">${r.emoji || '📄'}</span><span class="sr-text"><b>${esc(r.title)}</b><small>${r.kind} · ${esc(r.sub || '')}</small></span></a>`).join('')
+      : '<p class="sr-empty">Aucun résultat. Essaie un autre mot.</p>';
+  };
+  input.addEventListener('input', draw);
+  input.addEventListener('focus', () => { if (input.value.trim()) box.hidden = false; });
+  input.addEventListener('keydown', (e) => {
+    const links = $$('a', box);
+    if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && links.length) {
+      e.preventDefault();
+      sel = (sel + (e.key === 'ArrowDown' ? 1 : -1) + links.length) % links.length;
+      links.forEach((a, i) => a.classList.toggle('sel', i === sel));
+    } else if (e.key === 'Enter') {
+      const a = links[Math.max(sel, 0)];
+      if (a) location.hash = a.getAttribute('href');
+    } else if (e.key === 'Escape') { input.value = ''; box.hidden = true; input.blur(); }
+  });
+  if (focusSearch) { focusSearch = false; input.focus(); }
+}
+document.addEventListener('click', (e) => {
+  const box = $('#searchRes');
+  if (box && !e.target.closest('.search')) box.hidden = true;
+});
+document.addEventListener('keydown', (e) => {
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+    e.preventDefault();
+    if (currentRoute === '') $('#homeSearch')?.focus();
+    else { focusSearch = true; location.hash = '#/'; }
+  }
+});
 
 // ---------- Profil ----------
 function badges() {
@@ -395,6 +492,7 @@ function route() {
 
   document.documentElement.dataset.theme = theme;
   document.body.classList.toggle('focus', isLearning(r));
+  document.body.classList.toggle('is-home', r === '');
   $('#topTitle').textContent = title;
   const bb = $('#backBtn');
   bb.hidden = !back;

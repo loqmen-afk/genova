@@ -5,6 +5,7 @@ import {
 import * as store from './store.js';
 import { XP, PASS_PCT } from './config.js';
 import { esc, shuffle, sample, celebrate, plural } from './ui.js';
+import { claimDaily, DAILY_XP } from './daily.js';
 
 // ---------- Calculs de progression ----------
 export function moduleState(s, m) {
@@ -389,6 +390,7 @@ export function renderLesson(view, sid, lid) {
   };
 
   const finish = () => {
+    const defi = claimDaily(s.id, lesson.id);
     const first = store.markLesson(s.id, lesson.id);
     const nextLesson = m.lessons[index + 1];
     celebrate();
@@ -399,6 +401,7 @@ export function renderLesson(view, sid, lid) {
         <p class="muted">${lesson.title}</p>
         <div class="result-stats">
           ${first ? `<span class="stat-chip">+${XP.lesson} XP</span>` : '<span class="stat-chip">Déjà vue : bonne révision !</span>'}
+          ${defi ? `<span class="stat-chip">🎯 Défi du jour : +${DAILY_XP} XP</span>` : ''}
           <span class="stat-chip">🔥 ${plural(store.streak(), 'jour', 'jours')} de suite</span>
         </div>
         <div class="result-actions">
