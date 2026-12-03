@@ -10,7 +10,7 @@ export default {
   theme: 'auto',
   tagline: 'Le cursus complet, illustré : du piston au diagnostic, puis l’expertise des moteurs VW, Audi, Seat, Skoda, BMW et Mini pour savoir quelle voiture acheter.',
   updated: '20 modules · schémas animés · outil Fiches moteurs · infos 2025',
-  tool: [{ href: '#/outil/moteurs', label: '🔎 Ouvrir les fiches moteurs' }, { href: '#/atelier', label: '🛠️ L’atelier : monte ton moteur' }],
+  tool: [{ href: '#/outil/moteurs', label: '🔎 Ouvrir les fiches moteurs' }, { href: '#/atelier', label: '🛠️ L’atelier : monte ton moteur' }, { href: '#/sons', label: '🔊 Le labo des sons moteur' }],
   finalExam: { count: 25 },
   parts: [
     { id: 'p1', title: 'Partie 1 · Le moteur, organe par organe', modules: ['v1', 'v2', 'v3', 'v4', 'v5', 'v6', 'v7', 'v8'], bilan: { id: 'bilan1', title: 'Bilan 1 · Le moteur', count: 16 } },

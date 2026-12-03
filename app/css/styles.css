@@ -382,13 +382,12 @@ body.focus { padding-bottom: 0; }
 .player-kicker { color: var(--muted); font-size: .85rem; margin: 0; }
 .player-title { margin-bottom: 12px; }
 .lesson-card {
-  flex: 1;
   background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
   padding: 20px; animation: fade .25s ease;
 }
 .lesson-card h3 { font-size: 1.2rem; }
 .player-foot {
-  position: sticky; bottom: 0; display: flex; gap: 10px;
+  position: sticky; bottom: 0; display: flex; gap: 10px; margin-top: auto;
   padding: 14px 0 calc(14px + env(safe-area-inset-bottom));
   background: linear-gradient(transparent, var(--bg) 30%);
 }
@@ -1112,3 +1111,63 @@ body.is-home .topbar { background: linear-gradient(180deg, rgba(8, 6, 5, .55), r
 .mi-t { display: flex; flex-direction: column; min-width: 0; }
 .mi-t small { color: #bcab95; font-size: .8rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .drawer-panel hr { border: 0; border-top: 1px solid rgba(232, 180, 90, .14); margin: 6px 4px; width: auto; }
+
+
+/* ============================================================
+   Leçons : mise en forme plus aérée et plus visuelle
+   ============================================================ */
+.lesson-card { padding: 22px 22px 18px; margin-bottom: 14px; }
+.lesson-card > h3, .lesson-card .snd > h3 {
+  display: flex; align-items: center; gap: 10px; font-size: 1.25rem; margin-bottom: 12px;
+  padding-left: 12px; border-left: 4px solid var(--accent);
+}
+.lesson-card .prose { font-size: 1.04rem; line-height: 1.7; }
+.lesson-card .prose p { margin: 0 0 .8em; }
+.lesson-card .prose ul { list-style: none; padding-left: 0; margin: .4em 0 .8em; }
+.lesson-card .prose ul > li {
+  position: relative; padding: 10px 12px 10px 38px; margin: 8px 0; border-radius: 12px;
+  background: var(--surface2); border: 1px solid var(--line);
+}
+.lesson-card .prose ul > li::before {
+  content: ""; position: absolute; left: 14px; top: 18px; width: 10px; height: 10px; border-radius: 3px;
+  background: var(--accent); transform: rotate(45deg); box-shadow: 0 0 8px var(--glow);
+}
+.lesson-card .prose ol { padding-left: 1.4em; }
+.lesson-card .prose ol > li { margin: .45em 0; padding-left: .2em; }
+.lesson-card .callout { margin: 4px 0; }
+.lesson-card .prose .lead { font-size: 1.1rem; color: var(--text); }
+.lesson-card .prose .analogy {
+  display: block; margin: 10px 0; padding: 12px 14px 12px 44px; position: relative; border-radius: 12px;
+  background: color-mix(in srgb, var(--accent2) 10%, transparent); border: 1px dashed color-mix(in srgb, var(--accent2) 45%, transparent);
+}
+.lesson-card .prose .analogy::before { content: "💡"; position: absolute; left: 14px; top: 11px; }
+.steps { counter-reset: st; display: flex; flex-direction: column; gap: 8px; margin: 8px 0; padding: 0; list-style: none; }
+.steps li { counter-increment: st; position: relative; padding: 10px 12px 10px 48px; border-radius: 12px; background: var(--surface2); border: 1px solid var(--line); }
+.steps li::before {
+  content: counter(st); position: absolute; left: 12px; top: 9px; width: 26px; height: 26px; border-radius: 50%;
+  display: grid; place-items: center; font-weight: 800; font-size: .85rem; background: var(--accent); color: var(--on-accent);
+}
+
+/* Sons moteur */
+.snd-list { display: flex; flex-direction: column; gap: 8px; margin: 10px 0; }
+.snd-btn {
+  display: flex; align-items: center; gap: 12px; text-align: left; padding: 12px 14px; border-radius: 14px; cursor: pointer;
+  background: var(--surface2); border: 2px solid var(--line); color: var(--text); font: inherit; transition: border-color .15s, transform .1s;
+}
+.snd-btn:hover { border-color: var(--accent); }
+.snd-btn.on { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent); }
+.snd-ico { font-size: 1.6rem; }
+.snd-t { flex: 1; display: flex; flex-direction: column; gap: 2px; }
+.snd-t small { color: var(--muted); font-size: .84rem; line-height: 1.4; }
+.snd-play { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; background: var(--accent); color: var(--on-accent); flex-shrink: 0; font-size: .9rem; }
+.snd-btn.on .snd-play { animation: sndPulse .5s ease-in-out infinite alternate; }
+.snd-btn.on .snd-play::after { content: ""; }
+@keyframes sndPulse { to { transform: scale(1.12); box-shadow: 0 0 14px var(--glow); } }
+.snd-ctrl { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; padding: 12px; border-radius: 14px; background: var(--surface2); border: 1px solid var(--line); }
+.snd-rpm { flex: 1 1 220px; display: flex; flex-direction: column; gap: 6px; font-size: .9rem; color: var(--muted); }
+.snd-rpm b { color: var(--accent); font-variant-numeric: tabular-nums; }
+.snd-rpm input { width: 100%; accent-color: var(--accent); }
+.snd-note { margin: 12px 0 4px; }
+.snd-mystery { margin: 6px 0 4px; }
+.lesson-card .prose ol.steps { padding-left: 0; }
+.lesson-card .prose ol.steps > li { margin: 0; padding: 10px 12px 10px 48px; }

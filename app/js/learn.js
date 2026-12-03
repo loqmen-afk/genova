@@ -9,6 +9,34 @@ import { claimDaily, DAILY_XP } from './daily.js';
 import { mountAssembly } from './assembly.js';
 import { KITS } from '../content/kits.js';
 import { STAGES } from '../content/atelier.js';
+import * as snd from './sound.js';
+
+// ---------- Fin de leçon : « Vérifie que tu as compris » + vidéos ----------
+const YT = { auto: 'mécanique auto', moto: 'mécanique moto', belgique: 'politique belge', geo: 'géopolitique', eco: 'économie', info: 'informatique', reseau: 'réseau internet', cyber: 'cybersécurité', cyberdef: 'sécurité site web', adab: '' };
+const STOP = new Set('avec dans pour plus moins sans sont cette leur leurs quel quelle quels quelles comment pourquoi entre aussi tout tous toute toutes elle elles mais donc alors chaque très peut font fait faire être avoir quand ainsi'.split(' '));
+const norm = (t) => String(t).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/<[^>]+>/g, ' ');
+const words = (t) => new Set(norm(t).split(/[^a-z0-9]+/).filter((w) => w.length > 3 && !STOP.has(w)));
+function lessonExtras(s, m, lesson) {
+  if (lesson.cards.some((c) => c.t === 'kit' || c.t === 'atelier')) return [];
+  const extra = [];
+  const text = lesson.title + ' ' + lesson.cards.map((c) => [c.h, c.b, c.q, c.a, c.cap, (c.pairs || []).flat().join(' '), (c.items || []).join(' ')].filter(Boolean).join(' ')).join(' ');
+  const W = words(text);
+  const asked = new Set(lesson.cards.map((c) => c.q).filter(Boolean));
+  const picks = (m.quiz || [])
+    .filter((q) => q.a && q.w && !asked.has(q.q))
+    .map((q) => ({ q, sc: [...words(`${q.q} ${q.a}`)].filter((w) => W.has(w)).length }))
+    .filter((x) => x.sc >= 2)
+    .sort((a, b) => b.sc - a.sc)
+    .slice(0, 2);
+  picks.forEach((x, i) => extra.push({ t: 'check', tag: i ? '✅ Encore une pour être sûr' : '✅ Vérifie que tu as compris', q: x.q.q, a: x.q.a, w: x.q.w, x: x.q.x }));
+  if (!lesson.cards.some((c) => c.t === 'video' || c.t === 'sound')) {
+    const title = lesson.title.replace(/[^\p{L}\p{N}\s'’:,-]/gu, '').trim();
+    const k = YT[s.id] ?? '';
+    extra.push({ t: 'video', h: '📺 Pour aller plus loin en vidéo', b: 'Une courte vidéo sur le sujet de la leçon, pour bien fixer ce que tu viens d’apprendre.',
+      items: [[`${title} : expliqué simplement`, `${title} ${k} expliqué simplement`], [`${title} : en schémas ou en animation`, `${title} ${k} animation schéma`]] });
+  }
+  return extra;
+}
 
 // ---------- Calculs de progression ----------
 export function moduleState(s, m) {
@@ -180,7 +208,7 @@ function cardHTML(c) {
         <small class="fr-note">Comparaison uniquement : ceci décrit la France, pas la Belgique.</small>
       </div>`;
     case 'check': return `<div class="check" data-check>
-        <div class="check-tag">Petite question</div>
+        <div class="check-tag">${c.tag || 'Petite question'}</div>
         <h3>${c.q}</h3>
         <div class="options">${optionsFor(c).map((o) => `<button class="opt" data-opt="${esc(o)}">${o}</button>`).join('')}</div>
         <div class="feedback" hidden></div>
@@ -190,6 +218,8 @@ function cardHTML(c) {
         `<a class="video-card" href="https://www.youtube.com/results?search_query=${encodeURIComponent(query)}" target="_blank" rel="noopener"><span class="vc-play">▶</span><span>${label}</span></a>`).join('')}</div>
         <p class="small muted">Liens de recherche YouTube : choisis la vidéo d’une chaîne sérieuse (formateur, garagiste, constructeur).</p>`;
     case 'tool': return `<h3>${c.h}</h3><div class="prose">${c.b}</div><a class="btn primary block" href="${c.href}">${c.label || 'Ouvrir l’outil'}</a>`;
+    case 'sound': return snd.soundCardHTML(c);
+    case 'soundquiz': return snd.soundQuizHTML(c);
     case 'kit': return '<div data-asm></div>';
     case 'atelier': return '<div data-asm></div>';
     case 'order': return `<div class="exo" data-order>
@@ -363,12 +393,13 @@ export function renderLesson(view, sid, lid) {
   const found = s && findLesson(s, lid);
   if (!found) { view.innerHTML = '<p class="empty">Leçon introuvable.</p>'; return; }
   const { module: m, lesson, index } = found;
-  const cards = lesson.cards;
+  const cards = [...lesson.cards, ...lessonExtras(s, m, lesson)];
   let i = 0;
 
   const draw = () => {
     const c = cards[i];
-    const needsAnswer = ['check', 'order', 'match', 'spot', 'kit', 'atelier'].includes(c.t);
+    const needsAnswer = ['check', 'order', 'match', 'spot', 'kit', 'atelier', 'soundquiz'].includes(c.t);
+    snd.stop();
     view.innerHTML = `
       <div class="player">
         <div class="player-top">
@@ -390,6 +421,8 @@ export function renderLesson(view, sid, lid) {
     if (c.t === 'order') wireOrder(view.querySelector('[data-order]'), c, unlock);
     if (c.t === 'match') wireMatch(view.querySelector('[data-match]'), c, unlock);
     if (c.t === 'spot') wireSpot(view.querySelector('[data-spot]'), c, unlock);
+    if (c.t === 'sound') snd.wireSound(view.querySelector('[data-snd]'));
+    if (c.t === 'soundquiz') snd.wireSoundQuiz(view.querySelector('[data-sndq]'), c, unlock);
     if (c.t === 'kit') mountAssembly(view.querySelector('[data-asm]'), KITS[c.kit], 'kit', unlock);
     if (c.t === 'atelier') mountAssembly(view.querySelector('[data-asm]'), STAGES[c.stage], 'stage', unlock);
     next.addEventListener('click', () => { if (i < cards.length - 1) { i++; draw(); window.scrollTo(0, 0); } else finish(); });

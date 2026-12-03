@@ -13,6 +13,9 @@ const cyber = enrich(cyberRaw);
 import cyberdef from '../app/content/cyberdef.js';
 import { KITS } from '../app/content/kits.js';
 import { STAGES } from '../app/content/atelier.js';
+import { readFileSync } from 'node:fs';
+// Moteurs du labo des sons (lus dans le texte : sound.js dépend du navigateur)
+const ENGINES = new Set([...readFileSync(new URL('../app/js/sound.js', import.meta.url), 'utf8').split('export const ENGINES = {')[1].split('\n};')[0].matchAll(/^  (\w+): \{/gm)].map((x) => x[1]));
 // Kits : chaque pièce est dans un groupe, et les rôles sont tous différents
 for (const k of Object.values(KITS)) {
   const ids = k.parts.map((p) => p.id), st = k.stack.flat();
@@ -36,6 +39,8 @@ for (const m of s.modules) {
       if (c.t === 'order' && (!c.items || c.items.length < 3)) err('order ' + les.id);
       if (c.t === 'kit' && !KITS[c.kit]) err('kit inconnu ' + c.kit);
       if (c.t === 'atelier' && !STAGES[c.stage]) err('atelier inconnu ' + c.stage);
+      if (c.t === 'sound' && (!c.engines?.length || c.engines.some((e) => !ENGINES.has(e)))) err('son inconnu ' + les.id);
+      if (c.t === 'soundquiz' && (!ENGINES.has(c.a) || c.w.includes(c.a) || c.w.some((e) => !ENGINES.has(e)))) err('quiz son ' + les.id);
       if (c.t === 'match' && (!c.pairs || new Set(c.pairs.map((x) => x[1])).size !== c.pairs.length)) err('match ' + les.id);
     }
   }

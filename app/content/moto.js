@@ -45,6 +45,15 @@ export default {
             { t: 'check', q: 'Quelle est la puissance maximale autorisée avec le permis A2 ?', a: '35 kW', w: ['11 kW', '70 kW', 'Illimitée'] },
           ],
         },
+        {
+          id: 'mo1l4', title: 'Écoute les moteurs de moto',
+          cards: [
+            { t: 'text', h: '🎵 Chaque architecture a sa voix', b: '<ul><li><b>Monocylindre</b> : un « pop-pop » lent et sec, une explosion tous les deux tours. Enduro, 125, trail léger.</li><li><b>Bicylindre en ligne calé à 270°</b> : rythme boiteux, plein de couple. Yamaha MT-07, Ténéré 700.</li><li><b>Bicylindre à plat (boxer)</b> : régulier, grave, deux explosions par tour… espacées d’un tour entier. BMW R 1250 GS.</li><li><b>4 cylindres en ligne</b> : il hurle très haut dans les tours (plus de 14 000 tr/min). Sportives et roadsters japonais.</li></ul>' },
+            { t: 'sound', h: '🔊 Écoute et compare', b: '<p>Fais monter chaque moteur dans les tours avec le curseur, ou donne un coup d’accélérateur.</p>', engines: ['mono', 'twin', 'boxer', 'i4moto'], yt: [['Yamaha Ténéré 700 : son du CP2', 'yamaha tenere 700 son moteur'], ['BMW R 1250 GS : son du boxer', 'bmw r 1250 gs son moteur boxer'], ['4 cylindres moto à 14 000 tr/min', 'son moto 4 cylindres sportive 14000 tr/min']] },
+            { t: 'soundquiz', q: 'Quel moteur de moto entends-tu ?', a: 'i4moto', w: ['twin', 'mono'], x: 'Ce cri aigu qui monte très haut : un 4 cylindres en ligne de sportive.' },
+            { t: 'soundquiz', q: 'Et celui-ci ?', a: 'twin', w: ['boxer', 'i4moto'], x: 'Le rythme boiteux d’un bicylindre calé à 270°, comme la Ténéré 700.' },
+          ],
+        },
       ],
       quiz: [
         { id: 'mo1q1', q: 'Pourquoi le 2 temps a-t-il presque disparu de la route ?', a: 'Il pollue davantage car il brûle de l’huile', w: ['Il est trop lent', 'Il est trop lourd', 'Il est interdit en Europe depuis 1950'] },

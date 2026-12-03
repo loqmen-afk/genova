@@ -16,6 +16,7 @@ import { renderToolCyber } from './tool-cyber.js';
 import { renderSimulation } from './sim-defense.js';
 import * as daily from './daily.js';
 import { renderAtelier } from './assembly.js';
+import { renderSoundLab } from './sound.js';
 
 const view = $('#view');
 
@@ -197,6 +198,7 @@ function openMenu() {
       ${item('#/revisions', '🔁', 'Révisions', due ? `${due} à faire` : '')}
       ${item('#/agenda', '📅', 'Agenda')}
       ${item('#/atelier', '🛠️', 'L’atelier mécanique')}
+      ${item('#/sons', '🔊', 'Le labo des sons moteur')}
       ${item('#/profil', '👤', 'Profil et réglages')}
       <hr>
       ${item('#/', '🏠', 'Accueil')}
@@ -534,6 +536,7 @@ function route() {
     case 'revision': tab = 'revisions'; renderReviewSession(view, a); break;
     case 'agenda': theme = 'agenda'; title = 'Agenda'; renderAgenda(view, a, b && /^\d{4}-\d{2}-\d{2}$/.test(b) ? b : dayKey()); break;
     case 'profil': title = 'Profil'; renderProfile(); break;
+    case 'sons': theme = 'auto'; title = 'Le labo des sons'; back = '#/sujet/auto'; tab = 'parcours'; renderSoundLab(view); break;
     case 'atelier': theme = 'auto'; title = 'L’atelier'; back = a ? '#/atelier' : '#/sujet/auto'; tab = 'parcours'; renderAtelier(view, a, b); break;
     case 'simulation': theme = 'soc'; title = 'Simulation d’attaque'; back = '#/sujet/cyberdef'; tab = 'parcours'; renderSimulation(view); break;
     case 'outil':
